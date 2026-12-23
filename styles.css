@@ -68,6 +68,23 @@ nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .karta { padding: 20px; border: 1px solid var(--cara); border-radius: 8px; }
 .karta p { margin-bottom: 0; }
 
+.lekarka { display: flex; flex-wrap: wrap; gap: 20px; background: var(--svetla); }
+.lekarka > div:last-child { flex: 1 1 260px; }
+.lekarka h3 { margin-bottom: 0; font-size: 1.35rem; }
+.lekarka .podtitul { margin-top: 4px; color: var(--barva); font-weight: 600; }
+.lekarka blockquote { margin: 16px 0 0; padding-left: 14px; border-left: 3px solid var(--barva); font-style: italic; }
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--barva);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
 .tabulka-obal { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--cara); }
