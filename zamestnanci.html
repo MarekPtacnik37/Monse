@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pro zaměstnance | Poliklinika Lipový dvůr</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
+
+  <header class="hlavicka">
+    <div class="obal hlavicka-obsah">
+      <a class="logo" href="index.html">Poliklinika Lipový dvůr</a>
+      <nav aria-label="Hlavní menu"><a href="index.html">Zpět na web</a></nav>
+    </div>
+  </header>
+
+  <main class="obal">
+    <h1>Pro zaměstnance</h1>
+    <noscript><p class="chyba">Pro přihlášení zapněte v prohlížeči JavaScript.</p></noscript>
+    <p id="zprava" role="status"></p>
+
+    <form id="prihlaseni" class="karta formular" method="post" hidden>
+      <h2>Přihlášení</h2>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="heslo">Heslo</label>
+      <input id="heslo" type="password" autocomplete="current-password" required>
+      <button id="prihlasit" class="tlacitko" type="submit">Přihlásit se</button>
+    </form>
+
+    <section id="rozpis" hidden>
+      <div class="rozpis-hlavicka">
+        <h2>Můj rozpis</h2>
+        <button id="odhlasit" class="tlacitko druhotne" type="button">Odhlásit se</button>
+      </div>
+      <p>Přihlášený uživatel: <strong id="uzivatel"></strong></p>
+      <div class="tabulka-obal">
+        <table id="tabulka" hidden>
+          <thead>
+            <tr><th scope="col">Datum</th><th scope="col">Čas</th><th scope="col">Ordinace</th><th scope="col">Poznámka</th></tr>
+          </thead>
+          <tbody id="smeny"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+    integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"
+    crossorigin="anonymous"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

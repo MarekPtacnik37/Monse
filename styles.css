@@ -1,0 +1,92 @@
+:root {
+  --barva: #0b6463;
+  --barva-tmava: #084a49;
+  --svetla: #e8f3f1;
+  --text: #1d2b2f;
+  --cara: #cbd9d8;
+  --chyba: #a32018;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: #fff;
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+.obal { width: min(1040px, 100% - 32px); margin-inline: auto; }
+main.obal, section.obal { padding-block: 32px; }
+h1, h2, h3 { line-height: 1.25; margin-top: 0; }
+a { color: var(--barva); }
+address { font-style: normal; }
+
+.upozorneni {
+  margin: 0;
+  padding: 6px 16px;
+  text-align: center;
+  font-size: .9rem;
+  background: #fff3cd;
+  color: #4d3b00;
+}
+
+.hlavicka { border-bottom: 1px solid var(--cara); }
+.hlavicka-obsah {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 14px;
+}
+.logo { font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+
+.tlacitko {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid var(--barva);
+  border-radius: 6px;
+  background: var(--barva);
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tlacitko:hover { background: var(--barva-tmava); color: #fff; }
+.tlacitko:disabled { opacity: .6; cursor: wait; }
+.druhotne { background: #fff; color: var(--barva); }
+
+.uvod { background: var(--svetla); padding-block: 56px; }
+.uvod h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 8px; }
+.uvod p { font-size: 1.15rem; }
+
+.karty { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.karta { padding: 20px; border: 1px solid var(--cara); border-radius: 8px; }
+.karta p { margin-bottom: 0; }
+
+.tabulka-obal { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--cara); }
+td { white-space: nowrap; }
+thead th { background: var(--svetla); }
+.dnes { background: #fff8e1; font-weight: 700; }
+
+.formular { max-width: 400px; }
+.formular label { display: block; margin-top: 12px; }
+.formular input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #71817f;
+  border-radius: 6px;
+  font: inherit;
+}
+.formular button { margin-top: 20px; }
+.rozpis-hlavicka { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.rozpis-hlavicka h2 { margin: 0; }
+.chyba { color: var(--chyba); font-weight: 600; }
+
+.paticka { margin-top: 32px; padding-block: 24px; background: var(--barva-tmava); color: #fff; }
