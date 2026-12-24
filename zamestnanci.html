@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Pro zaměstnance | Poliklinika Lipový dvůr</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
@@ -41,6 +41,7 @@
         <button id="zalozka-rozpis" type="button" role="tab" aria-controls="rozpis" aria-selected="true">Můj rozpis</button>
         <button id="zalozka-pacienti" type="button" role="tab" aria-controls="pacienti" aria-selected="false" hidden>Noví pacienti <span id="pocet-pacienti" class="pocet" hidden></span></button>
         <button id="zalozka-terminy" type="button" role="tab" aria-controls="terminy" aria-selected="false" hidden>Termíny <span id="pocet-terminy" class="pocet" hidden></span></button>
+        <button id="zalozka-nahrani" type="button" role="tab" aria-controls="nahrani" aria-selected="false" hidden>Směny</button>
       </div>
 
       <section id="rozpis" role="tabpanel" aria-labelledby="zalozka-rozpis">
@@ -77,13 +78,47 @@
         <div id="seznam-terminy" class="karty"></div>
         <button id="export-terminy" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
       </section>
+
+      <section id="nahrani" role="tabpanel" aria-labelledby="zalozka-nahrani" hidden>
+        <h2>Nahrát směny z Excelu</h2>
+        <p>Vyberte soubor .xlsx s rozpisem. Nejdřív uvidíte náhled, uloží se až po potvrzení.</p>
+        <div class="ovladani">
+          <label for="soubor">Soubor</label>
+          <input id="soubor" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        </div>
+        <div id="vyber-listu" class="ovladani" hidden>
+          <label for="list">List</label>
+          <select id="list"></select>
+        </div>
+        <p id="zprava-nahrani" role="status"></p>
+        <div id="nahled" hidden>
+          <h3>Náhled: <span id="nahled-mesic"></span></h3>
+          <details id="upozorneni" class="varovani"></details>
+          <div class="tabulka-obal">
+            <table>
+              <thead><tr><th scope="col">Jméno</th><th scope="col">Směny</th><th scope="col">Volno</th><th scope="col">Účet na webu</th></tr></thead>
+              <tbody id="jmena"></tbody>
+            </table>
+          </div>
+          <details id="pribude"></details>
+          <details id="zmizi"></details>
+          <details id="preskocene"></details>
+          <p>Uložením se nahradí všechny směny tohoto měsíce na webu.</p>
+          <button id="ulozit-smeny" class="tlacitko" type="button">Uložit směny</button>
+        </div>
+      </section>
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
     integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"
     crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.4/umd/index.js"
+    integrity="sha384-bxcNocVyd53tIGbbYK6eQ/7YKvsW6+L69qRFs2GseZKZiBPf7vi+pH9dNO5nPOBX"
+    crossorigin="anonymous"></script>
   <script src="config.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="excel.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+  <script src="nahrani.js?v=5"></script>
 </body>
 </html>

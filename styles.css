@@ -129,6 +129,10 @@ thead th { background: var(--svetla); }
 .pacient select { width: 100%; }
 .pacient input { width: 100%; padding: 9px; border: 1px solid #71817f; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
 .pacient form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+#nahled details { margin-block: 12px; }
+#nahled summary { cursor: pointer; font-weight: 600; }
+#nahled select { padding: 8px; border: 1px solid #71817f; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+#nahrani input[type="file"] { max-width: 100%; font: inherit; }
 .export { margin-top: 16px; }
 .varovani { padding: 14px 16px; border-left: 4px solid #b88700; background: #fff3cd; color: #4d3b00; }
 .uspech { color: var(--barva); font-weight: 600; }

@@ -155,3 +155,94 @@ revoke all on function public.zadosti_limit() from public, anon, authenticated;
 
 create trigger zadosti_limit before insert on public.zadosti
   for each row execute function public.zadosti_limit();
+
+-- Nahrávání směn z Excelu.
+-- V Excelu někdy čas chybí (jen jméno) a u nepřítomnosti není nikdy.
+alter table public.smeny alter column od drop not null;
+alter table public.smeny alter column "do" drop not null;
+create index smeny_user_datum on public.smeny (user_id, datum);
+
+-- Které jméno v Excelu patří ke kterému účtu.
+create table public.zamestnanci (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  jmeno text not null unique check (char_length(jmeno) between 1 and 80)
+);
+alter table public.zamestnanci enable row level security;
+revoke all on public.zamestnanci from anon, authenticated;
+
+create function public.over_spravce() returns void
+language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  if not exists (select 1 from public.spravci s where s.user_id = (select auth.uid())) then
+    raise exception 'Jen pro spravce' using errcode = '42501';
+  end if;
+end;
+$$;
+
+create function public.seznam_uctu()
+returns table (user_id uuid, email text, jmeno text)
+language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  perform public.over_spravce();
+  return query select u.id, u.email::text, z.jmeno
+    from auth.users u left join public.zamestnanci z on z.user_id = u.id order by u.email;
+end;
+$$;
+
+create function public.smeny_mesice(p_mesic date)
+returns table (user_id uuid, datum date, od time, "do" time, ordinace text, poznamka text)
+language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  perform public.over_spravce();
+  return query select s.user_id, s.datum, s.od, s."do", s.ordinace, s.poznamka
+    from public.smeny s
+    where s.datum >= date_trunc('month', p_mesic)::date
+      and s.datum < (date_trunc('month', p_mesic) + interval '1 month')::date;
+end;
+$$;
+
+-- Nahradí všechny směny daného měsíce. Proběhne celé, nebo vůbec.
+create function public.nahraj_smeny(p_mesic date, p_smeny jsonb, p_prirazeni jsonb)
+returns integer
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_od date := date_trunc('month', p_mesic)::date;
+  v_do date := (date_trunc('month', p_mesic) + interval '1 month')::date;
+  v_pocet integer;
+begin
+  perform public.over_spravce();
+  if p_mesic is null or jsonb_array_length(p_smeny) not between 1 and 3000 then
+    raise exception 'Neplatny pocet smen' using errcode = '22023';
+  end if;
+  if exists (select 1 from jsonb_to_recordset(p_smeny) as x(datum date)
+             where x.datum is null or x.datum < v_od or x.datum >= v_do) then
+    raise exception 'Smena mimo mesic' using errcode = '22023';
+  end if;
+
+  delete from public.zamestnanci z using jsonb_to_recordset(p_prirazeni) as x(user_id uuid, jmeno text)
+    where z.user_id = x.user_id or z.jmeno = x.jmeno;
+  insert into public.zamestnanci (user_id, jmeno)
+    select x.user_id, x.jmeno from jsonb_to_recordset(p_prirazeni) as x(user_id uuid, jmeno text)
+    where x.user_id is not null;
+
+  delete from public.smeny s where s.datum >= v_od and s.datum < v_do;
+  insert into public.smeny (user_id, datum, od, "do", ordinace, poznamka)
+    select x.user_id, x.datum, x.od, x."do", left(x.ordinace, 100), left(x.poznamka, 200)
+    from jsonb_to_recordset(p_smeny)
+      as x(user_id uuid, datum date, od time, "do" time, ordinace text, poznamka text);
+  get diagnostics v_pocet = row_count;
+  return v_pocet;
+end;
+$$;
+
+revoke all on function public.over_spravce() from public, anon, authenticated;
+revoke all on function public.seznam_uctu() from public, anon;
+revoke all on function public.smeny_mesice(date) from public, anon;
+revoke all on function public.nahraj_smeny(date, jsonb, jsonb) from public, anon;
+grant execute on function public.seznam_uctu() to authenticated;
+grant execute on function public.smeny_mesice(date) to authenticated;
+grant execute on function public.nahraj_smeny(date, jsonb, jsonb) to authenticated;

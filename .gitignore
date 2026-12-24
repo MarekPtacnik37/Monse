@@ -1,0 +1,5 @@
+# Rozpisy a exporty mohou obsahovat osobní údaje.
+*.xlsx
+*.xls
+*.csv
+*.pdf

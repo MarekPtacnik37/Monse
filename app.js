@@ -58,13 +58,15 @@ function stahniCsv(nazev, sloupce, radky) {
 
 // ---------- Rozpis ----------
 
+// V Excelu čas někdy chybí, u nepřítomnosti není nikdy.
+const casSmeny = (s) => (s.od ? `${s.od.slice(0, 5)}–${s.do.slice(0, 5)}` : "");
+
 function radekSmeny(smena) {
   const radek = document.createElement("tr");
   const datum = ceskeDatum(smena.datum, {
     weekday: "short", day: "numeric", month: "numeric", year: "numeric",
   });
-  const cas = `${smena.od.slice(0, 5)}–${smena.do.slice(0, 5)}`;
-  radek.append(...[datum, cas, smena.ordinace, smena.poznamka || ""].map((t) => novyPrvek("td", t)));
+  radek.append(...[datum, casSmeny(smena) || "—", smena.ordinace, smena.poznamka || ""].map((t) => novyPrvek("td", t)));
   if (smena.datum === dnesniDatum()) radek.className = "dnes";
   return radek;
 }
@@ -258,13 +260,16 @@ async function nactiSpravu() {
   const { data } = await klient.from("spravci").select("user_id");
   if (!data?.length || prvek("rozhrani").hidden) return;
   for (const seznam of seznamy) prvek(`zalozka-${seznam.id}`).hidden = false;
+  prvek("zalozka-nahrani").hidden = false;
   await Promise.all(seznamy.map((seznam) => seznam.nacti()));
 }
 
 // ---------- Přihlášení a záložky ----------
 
+const ZALOZKY = ["rozpis", "pacienti", "terminy", "nahrani"];
+
 function otevriZalozku(nazev) {
-  for (const jmeno of ["rozpis", "pacienti", "terminy"]) {
+  for (const jmeno of ZALOZKY) {
     prvek(jmeno).hidden = jmeno !== nazev;
     prvek(`zalozka-${jmeno}`).setAttribute("aria-selected", String(jmeno === nazev));
   }
@@ -273,6 +278,8 @@ function otevriZalozku(nazev) {
 function ukazPrihlaseni() {
   smeny = [];
   for (const seznam of seznamy) seznam.vymaz();
+  nahrani.vymaz();
+  prvek("zalozka-nahrani").hidden = true;
   prvek("rozhrani").hidden = true;
   prvek("smeny").replaceChildren();
   prvek("uzivatel").textContent = "";
@@ -327,11 +334,11 @@ async function start() {
 
   prvek("prihlaseni").addEventListener("submit", prihlasit);
   prvek("odhlasit").addEventListener("click", odhlasit);
-  for (const nazev of ["rozpis", "pacienti", "terminy"]) {
+  for (const nazev of ZALOZKY) {
     prvek(`zalozka-${nazev}`).addEventListener("click", () => otevriZalozku(nazev));
   }
   prvek("export-rozpis").addEventListener("click", () => stahniCsv("rozpis", SLOUPCE_ROZPISU,
-    smeny.map((s) => ({ ...s, od: s.od.slice(0, 5), do: s.do.slice(0, 5) }))));
+    smeny.map((s) => ({ ...s, od: s.od?.slice(0, 5), do: s.do?.slice(0, 5) }))));
 
   // Kdo se už dříve přihlásil, uvidí rozhraní rovnou.
   const { data } = await klient.auth.getSession();
@@ -339,4 +346,5 @@ async function start() {
   else ukazPrihlaseni();
 }
 
-start();
+// Spustí se, až když jsou načtené všechny skripty.
+document.addEventListener("DOMContentLoaded", start);
