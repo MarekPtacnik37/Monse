@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Pro zaměstnance | Poliklinika Lipový dvůr</title>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
@@ -45,6 +45,11 @@
       </div>
 
       <section id="rozpis" role="tabpanel" aria-labelledby="zalozka-rozpis">
+        <div id="mesice" class="ovladani" hidden>
+          <button id="mesic-zpet" class="tlacitko druhotne" type="button" aria-label="Předchozí měsíc">‹</button>
+          <select id="mesic" aria-label="Měsíc"></select>
+          <button id="mesic-dal" class="tlacitko druhotne" type="button" aria-label="Další měsíc">›</button>
+        </div>
         <div class="tabulka-obal">
           <table id="tabulka" hidden>
             <thead>
@@ -54,7 +59,7 @@
           </table>
         </div>
         <p id="zprava-rozpis" role="status"></p>
-        <button id="export-rozpis" class="tlacitko" type="button" hidden>Stáhnout rozpis pro Excel</button>
+        <button id="export-rozpis" class="tlacitko" type="button" hidden>Stáhnout tento měsíc pro Excel</button>
       </section>
 
       <section id="pacienti" role="tabpanel" aria-labelledby="zalozka-pacienti" hidden>
@@ -117,8 +122,8 @@
     integrity="sha384-bxcNocVyd53tIGbbYK6eQ/7YKvsW6+L69qRFs2GseZKZiBPf7vi+pH9dNO5nPOBX"
     crossorigin="anonymous"></script>
   <script src="config.js"></script>
-  <script src="excel.js?v=6"></script>
-  <script src="app.js?v=6"></script>
-  <script src="nahrani.js?v=6"></script>
+  <script src="excel.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+  <script src="nahrani.js?v=7"></script>
 </body>
 </html>

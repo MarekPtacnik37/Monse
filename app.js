@@ -49,7 +49,7 @@ function stahniCsv(nazev, sloupce, radky) {
   const adresa = URL.createObjectURL(new Blob(["\uFEFF" + obsah], { type: "text/csv;charset=utf-8" }));
   const odkaz = document.createElement("a");
   odkaz.href = adresa;
-  odkaz.download = `${nazev}-${dnesniDatum()}.csv`;
+  odkaz.download = `${nazev}.csv`;
   document.body.append(odkaz);
   odkaz.click();
   odkaz.remove();
@@ -81,9 +81,33 @@ async function nactiRozpis() {
     return;
   }
   smeny = data;
-  prvek("smeny").replaceChildren(...smeny.map(radekSmeny));
-  prvek("tabulka").hidden = prvek("export-rozpis").hidden = smeny.length === 0;
-  ukazZpravu("zprava-rozpis", smeny.length ? "" : "Zatím nemáte žádné směny.");
+  // Nabídneme měsíce, ve kterých jsou směny, a vždy i ten aktuální.
+  const dnesni = dnesniDatum().slice(0, 7);
+  const mesice = [...new Set([dnesni, ...smeny.map((s) => s.datum.slice(0, 7))])].sort();
+  const vybrany = prvek("mesic").value;
+  prvek("mesic").replaceChildren(...mesice.map((m) => new Option(
+    ceskeDatum(`${m}-01`, { month: "long", year: "numeric" }), m
+  )));
+  prvek("mesic").value = mesice.includes(vybrany) ? vybrany : dnesni;
+  prvek("mesice").hidden = false;
+  vykresliRozpis();
+}
+
+const smenyMesice = () => smeny.filter((s) => s.datum.startsWith(prvek("mesic").value));
+
+function vykresliRozpis() {
+  const zobrazene = smenyMesice();
+  const vyber = prvek("mesic");
+  prvek("mesic-zpet").disabled = vyber.selectedIndex === 0;
+  prvek("mesic-dal").disabled = vyber.selectedIndex === vyber.options.length - 1;
+  prvek("smeny").replaceChildren(...zobrazene.map(radekSmeny));
+  prvek("tabulka").hidden = prvek("export-rozpis").hidden = zobrazene.length === 0;
+  ukazZpravu("zprava-rozpis", zobrazene.length ? "" : "V tomto měsíci nemáte žádné směny.");
+}
+
+function posunMesic(oKolik) {
+  prvek("mesic").selectedIndex += oKolik;
+  vykresliRozpis();
 }
 
 // ---------- Seznamy pro správce (noví pacienti, žádosti o termín) ----------
@@ -154,7 +178,7 @@ function vytvorSeznam({ id, tabulka, sloupce, stavy, prazdno, udaje, ovladani, p
   }
   filtr.addEventListener("change", vykresli);
   prvek(`obnovit-${id}`).addEventListener("click", nacti);
-  prvek(`export-${id}`).addEventListener("click", () => stahniCsv(id, sloupce, zobrazene().map((z) => (
+  prvek(`export-${id}`).addEventListener("click", () => stahniCsv(`${id}-${dnesniDatum()}`, sloupce, zobrazene().map((z) => (
     { ...z, vytvoreno: ceskyCas(z.vytvoreno), stav: stavy[z.stav], ...proExport?.(z) }
   ))));
   return { id, nacti, vymaz };
@@ -282,6 +306,7 @@ function ukazPrihlaseni() {
   prvek("zalozka-nahrani").hidden = true;
   prvek("rozhrani").hidden = true;
   prvek("smeny").replaceChildren();
+  prvek("mesic").replaceChildren();
   prvek("uzivatel").textContent = "";
   prvek("prihlaseni").hidden = false;
 }
@@ -337,8 +362,11 @@ async function start() {
   for (const nazev of ZALOZKY) {
     prvek(`zalozka-${nazev}`).addEventListener("click", () => otevriZalozku(nazev));
   }
-  prvek("export-rozpis").addEventListener("click", () => stahniCsv("rozpis", SLOUPCE_ROZPISU,
-    smeny.map((s) => ({ ...s, od: s.od?.slice(0, 5), do: s.do?.slice(0, 5) }))));
+  prvek("mesic").addEventListener("change", vykresliRozpis);
+  prvek("mesic-zpet").addEventListener("click", () => posunMesic(-1));
+  prvek("mesic-dal").addEventListener("click", () => posunMesic(1));
+  prvek("export-rozpis").addEventListener("click", () => stahniCsv(`rozpis-${prvek("mesic").value}`, SLOUPCE_ROZPISU,
+    smenyMesice().map((s) => ({ ...s, od: s.od?.slice(0, 5), do: s.do?.slice(0, 5) }))));
 
   // Kdo se už dříve přihlásil, uvidí rozhraní rovnou.
   const { data } = await klient.auth.getSession();

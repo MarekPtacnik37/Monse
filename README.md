@@ -25,7 +25,7 @@ GitHub: **Settings > Pages > Deploy from a branch > main, / (root)**
 
 ## Rozhraní pro zaměstnance
 
-- **Můj rozpis**: vlastní směny a jejich export pro Excel.
+- **Můj rozpis**: vlastní směny po měsících a jejich export pro Excel.
 - **Noví pacienti**: registrace z webu, změna stavu a export. Vidí jen správce.
 - **Termíny**: žádosti o termín, potvrzení dne a času nebo odmítnutí. Vidí jen správce.
 - **Směny**: nahrání rozpisu z Excelu. Vidí jen správce.
