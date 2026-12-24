@@ -42,10 +42,12 @@ address { font-style: normal; overflow-wrap: anywhere; }
 /* ---------- Hlavička ---------- */
 
 .upozorneni { margin: 0; padding: 6px 16px; background: var(--inkoust); color: #dfe7fb; text-align: center; font-size: .875rem; }
+.upozorneni a { color: #fff; }
 .hlavicka { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--cara); }
 .hlavicka-obsah { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding-block: 12px; }
 .logo { display: inline-flex; align-items: center; gap: 9px; color: var(--inkoust); font: 700 1.3rem/1 var(--nadpis); letter-spacing: -.02em; text-decoration: none; }
-.logo svg { width: 32px; height: 32px; fill: none; stroke: var(--modra); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.logo svg { width: 34px; height: 42px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.logo small { padding: 4px 8px; border-radius: 99px; background: var(--svetla); font: 600 .8rem/1 Figtree, sans-serif; letter-spacing: 0; }
 .menu { display: flex; gap: 4px; flex: 1; }
 .menu a { padding: 8px 11px; border-radius: 8px; color: var(--text); font-weight: 500; font-size: 1rem; text-decoration: none; white-space: nowrap; }
 .menu a:hover { background: var(--svetla); }

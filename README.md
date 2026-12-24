@@ -1,6 +1,6 @@
 # Monse: ukázkový web
 
-Ukázkový web smyšleného zdravotnického zařízení. Zaměstnanec po přihlášení
+Neoficiální ukázka webu pro Monse se smyšlenými údaji. Skutečný web je monse.cz. Zaměstnanec po přihlášení
 vidí svůj rozpis směn. Všechny názvy, texty a údaje jsou vymyšlené.
 
 ## Soubory
@@ -18,6 +18,7 @@ vidí svůj rozpis směn. Všechny názvy, texty a údaje jsou vymyšlené.
 | `nahrani.js` | Náhled a uložení směn z Excelu |
 | `uvod.js` | Karta s dnešními ordinačními hodinami |
 | `fonty/` | Písma Bricolage Grotesque a Figtree (licence OFL) |
+| `ikona.svg`, `ikona.png` | Ikona webu, vlastní kresba |
 | `styles.css` | Vzhled všech stránek |
 | `app.js` | Přihlášení, práva, záložky a export (společné) |
 | `rozpis.js` | Můj rozpis |
