@@ -1,18 +1,35 @@
-// Přihlášení zaměstnance a zobrazení jeho rozpisu.
+// Rozhraní pro zaměstnance: přihlášení, rozpis směn a noví pacienti.
+// Kdo smí co vidět a měnit, hlídá databáze (RLS), ne tento soubor.
 const prvek = (id) => document.getElementById(id);
 
-function ukazZpravu(text, jeChyba = false) {
-  prvek("zprava").textContent = text;
-  prvek("zprava").className = jeChyba ? "chyba" : "";
+const STAVY = {
+  nova: "Nová registrace", kontaktovan: "Kontaktován", prijat: "Přijat", odmitnut: "Odmítnut",
+};
+const SLOUPCE_ROZPISU = {
+  datum: "Datum", od: "Od", do: "Do", ordinace: "Ordinace", poznamka: "Poznámka",
+};
+const SLOUPCE_PACIENTU = {
+  id: "Číslo", vytvoreno: "Odesláno", stav: "Stav", titul: "Titul", jmeno: "Jméno",
+  prijmeni: "Příjmení", email: "E-mail", telefon: "Telefon", bydliste: "Adresa",
+  datum_narozeni: "Datum narození", pojistovna: "Pojišťovna", ordinace: "Ordinace",
+};
+
+let klient;
+let smeny = [];
+let pacienti = [];
+
+// ---------- Pomocné funkce ----------
+
+function ukazZpravu(id, text, jeChyba = false) {
+  prvek(id).textContent = text;
+  prvek(id).className = jeChyba ? "chyba" : "";
 }
 
-function ukazPrihlaseni() {
-  prvek("rozpis").hidden = true;
-  prvek("sprava").hidden = true;
-  prvek("zprava-export").textContent = "";
-  prvek("smeny").replaceChildren();
-  prvek("uzivatel").textContent = "";
-  prvek("prihlaseni").hidden = false;
+// textContent zajistí, že se text z databáze nikdy nespustí jako kód.
+function novyPrvek(znacka, text = "") {
+  const novy = document.createElement(znacka);
+  novy.textContent = text;
+  return novy;
 }
 
 function dnesniDatum() {
@@ -21,56 +38,12 @@ function dnesniDatum() {
   return `${d.getFullYear()}-${dvemaCislicemi(d.getMonth() + 1)}-${dvemaCislicemi(d.getDate())}`;
 }
 
-function radekSmeny(smena) {
-  const radek = document.createElement("tr");
-  const datum = new Date(`${smena.datum}T00:00:00`).toLocaleDateString("cs-CZ", {
-    weekday: "short", day: "numeric", month: "numeric", year: "numeric",
-  });
-  const cas = `${smena.od.slice(0, 5)}–${smena.do.slice(0, 5)}`;
-  // textContent zajistí, že se text z databáze nikdy nespustí jako kód.
-  for (const text of [datum, cas, smena.ordinace, smena.poznamka || ""]) {
-    const bunka = document.createElement("td");
-    bunka.textContent = text;
-    radek.append(bunka);
-  }
-  if (smena.datum === dnesniDatum()) radek.className = "dnes";
-  return radek;
-}
+const ceskeDatum = (datum, moznosti) =>
+  new Date(`${datum}T00:00:00`).toLocaleDateString("cs-CZ", moznosti);
+const ceskyCas = (okamzik) =>
+  new Date(okamzik).toLocaleString("cs-CZ", { dateStyle: "medium", timeStyle: "short" });
 
-async function ukazRozpis(klient, uzivatel) {
-  prvek("prihlaseni").hidden = true;
-  prvek("rozpis").hidden = false;
-  prvek("tabulka").hidden = true;
-  prvek("uzivatel").textContent = uzivatel.email;
-  ukazZpravu("Načítám rozpis…");
-
-  // Databáze díky RLS vrátí jen směny přihlášeného uživatele.
-  const { data, error } = await klient
-    .from("smeny")
-    .select("datum, od, do, ordinace, poznamka")
-    .order("datum")
-    .order("od");
-
-  if (error) {
-    ukazZpravu("Rozpis se nepodařilo načíst. Zkuste stránku obnovit.", true);
-    return;
-  }
-  prvek("smeny").replaceChildren(...data.map(radekSmeny));
-  prvek("tabulka").hidden = data.length === 0;
-  ukazZpravu(data.length ? "" : "Zatím nemáte žádné směny.");
-}
-
-// Tlačítko pro export vidí jen správce. Samotná data hlídá databáze (RLS).
-async function ukazSpravu(klient) {
-  const { data } = await klient.from("spravci").select("user_id");
-  prvek("sprava").hidden = !data?.length || prvek("rozpis").hidden;
-}
-
-const SLOUPCE = {
-  id: "Číslo", vytvoreno: "Odesláno", titul: "Titul", jmeno: "Jméno", prijmeni: "Příjmení",
-  email: "E-mail", telefon: "Telefon", bydliste: "Adresa", datum_narozeni: "Datum narození",
-  pojistovna: "Pojišťovna", ordinace: "Ordinace",
-};
+// ---------- Export pro Excel ----------
 
 function bunkaCsv(hodnota) {
   let text = String(hodnota ?? "");
@@ -79,84 +52,206 @@ function bunkaCsv(hodnota) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-function vytvorCsv(registrace) {
-  const radky = registrace.map((r) => Object.keys(SLOUPCE).map((sloupec) =>
-    bunkaCsv(sloupec === "vytvoreno" ? new Date(r.vytvoreno).toLocaleString("cs-CZ") : r[sloupec])
-  ).join(";"));
+function stahniCsv(nazev, sloupce, radky) {
+  const obsah = [Object.values(sloupce), ...radky.map((r) => Object.keys(sloupce).map((s) => r[s]))]
+    .map((radek) => radek.map(bunkaCsv).join(";")).join("\r\n");
   // Znak \uFEFF a středníky zajistí správnou češtinu a sloupce v českém Excelu.
-  return "\uFEFF" + [Object.values(SLOUPCE).map(bunkaCsv).join(";"), ...radky].join("\r\n");
-}
-
-async function stahniRegistrace(klient) {
-  const zprava = prvek("zprava-export");
-  prvek("export").disabled = true;
-  zprava.className = "";
-  zprava.textContent = "Připravuji soubor…";
-  const { data, error } = await klient
-    .from("registrace").select(Object.keys(SLOUPCE).join(", ")).order("id");
-  prvek("export").disabled = false;
-  if (error) {
-    zprava.className = "chyba";
-    zprava.textContent = "Export se nepovedl. Zkuste to znovu.";
-    return;
-  }
-  if (!data.length) {
-    zprava.textContent = "Zatím tu nejsou žádné registrace.";
-    return;
-  }
-  const adresa = URL.createObjectURL(new Blob([vytvorCsv(data)], { type: "text/csv;charset=utf-8" }));
+  const adresa = URL.createObjectURL(new Blob(["\uFEFF" + obsah], { type: "text/csv;charset=utf-8" }));
   const odkaz = document.createElement("a");
   odkaz.href = adresa;
-  odkaz.download = `registrace-${dnesniDatum()}.csv`;
+  odkaz.download = `${nazev}-${dnesniDatum()}.csv`;
   document.body.append(odkaz);
   odkaz.click();
   odkaz.remove();
   setTimeout(() => URL.revokeObjectURL(adresa), 60000);
-  zprava.textContent = `Hotovo, počet registrací v souboru: ${data.length}.`;
+}
+
+// ---------- Rozpis ----------
+
+function radekSmeny(smena) {
+  const radek = document.createElement("tr");
+  const datum = ceskeDatum(smena.datum, {
+    weekday: "short", day: "numeric", month: "numeric", year: "numeric",
+  });
+  const cas = `${smena.od.slice(0, 5)}–${smena.do.slice(0, 5)}`;
+  radek.append(...[datum, cas, smena.ordinace, smena.poznamka || ""].map((t) => novyPrvek("td", t)));
+  if (smena.datum === dnesniDatum()) radek.className = "dnes";
+  return radek;
+}
+
+async function nactiRozpis() {
+  ukazZpravu("zprava-rozpis", "Načítám rozpis…");
+  const { data, error } = await klient
+    .from("smeny").select("datum, od, do, ordinace, poznamka").order("datum").order("od");
+  if (prvek("rozhrani").hidden) return;
+  if (error) {
+    ukazZpravu("zprava-rozpis", "Rozpis se nepodařilo načíst. Zkuste stránku obnovit.", true);
+    return;
+  }
+  smeny = data;
+  prvek("smeny").replaceChildren(...smeny.map(radekSmeny));
+  prvek("tabulka").hidden = prvek("export-rozpis").hidden = smeny.length === 0;
+  ukazZpravu("zprava-rozpis", smeny.length ? "" : "Zatím nemáte žádné směny.");
+}
+
+// ---------- Noví pacienti ----------
+
+function zobrazeniPacienti() {
+  const filtr = prvek("filtr").value;
+  return filtr === "vse" ? pacienti : pacienti.filter((p) => p.stav === filtr);
+}
+
+function kartaPacienta(pacient) {
+  const karta = document.createElement("article");
+  karta.className = "karta pacient";
+  const jmeno = [pacient.titul, pacient.jmeno, pacient.prijmeni].filter(Boolean).join(" ");
+  const udaje = document.createElement("dl");
+  for (const [nazev, hodnota] of [
+    ["Odesláno", ceskyCas(pacient.vytvoreno)], ["Ordinace", pacient.ordinace],
+    ["Telefon", pacient.telefon], ["E-mail", pacient.email], ["Adresa", pacient.bydliste],
+    ["Narozen/a", ceskeDatum(pacient.datum_narozeni)], ["Pojišťovna", pacient.pojistovna],
+  ]) udaje.append(novyPrvek("dt", nazev), novyPrvek("dd", hodnota));
+
+  const vyber = document.createElement("select");
+  vyber.setAttribute("aria-label", `Stav: ${jmeno}`);
+  for (const [stav, nazev] of Object.entries(STAVY)) vyber.add(new Option(nazev, stav));
+  vyber.value = pacient.stav;
+  vyber.addEventListener("change", () => zmenStav(pacient, vyber, jmeno));
+  karta.append(novyPrvek("h3", jmeno), udaje, vyber);
+  return karta;
+}
+
+function vykresliPacienty() {
+  const zobrazeni = zobrazeniPacienti();
+  const novych = pacienti.filter((p) => p.stav === "nova").length;
+  prvek("pocet-novych").textContent = novych;
+  prvek("pocet-novych").hidden = novych === 0;
+  prvek("seznam").replaceChildren(...zobrazeni.map(kartaPacienta));
+  prvek("export-pacienti").hidden = zobrazeni.length === 0;
+  ukazZpravu("zprava-pacienti", zobrazeni.length ? ""
+    : prvek("filtr").value === "nova" ? "Žádná nová registrace." : "Žádná registrace.");
+}
+
+async function zmenStav(pacient, vyber, jmeno) {
+  vyber.disabled = true;
+  const { data, error } = await klient
+    .from("registrace").update({ stav: vyber.value }).eq("id", pacient.id).select("stav");
+  if (prvek("rozhrani").hidden) return;
+  if (error || !data.length) {
+    vyber.disabled = false;
+    vyber.value = pacient.stav;
+    ukazZpravu("zprava-pacienti", "Stav se nepodařilo uložit. Zkuste to znovu.", true);
+    return;
+  }
+  pacient.stav = data[0].stav;
+  vykresliPacienty();
+  ukazZpravu("zprava-pacienti", `Uloženo: ${jmeno} – ${STAVY[pacient.stav]}.`);
+}
+
+async function nactiPacienty() {
+  ukazZpravu("zprava-pacienti", "Načítám registrace…");
+  const { data, error } = await klient
+    .from("registrace").select(Object.keys(SLOUPCE_PACIENTU).join(", ")).order("id", { ascending: false });
+  if (prvek("rozhrani").hidden) return;
+  if (error) {
+    ukazZpravu("zprava-pacienti", "Registrace se nepodařilo načíst. Zkuste to znovu.", true);
+    return;
+  }
+  pacienti = data;
+  vykresliPacienty();
+}
+
+async function nactiSpravu() {
+  const { data } = await klient.from("spravci").select("user_id");
+  if (!data?.length || prvek("rozhrani").hidden) return;
+  prvek("zalozka-pacienti").hidden = false;
+  await nactiPacienty();
+}
+
+// ---------- Přihlášení a záložky ----------
+
+function otevriZalozku(nazev) {
+  for (const jmeno of ["rozpis", "pacienti"]) {
+    prvek(jmeno).hidden = jmeno !== nazev;
+    prvek(`zalozka-${jmeno}`).setAttribute("aria-selected", String(jmeno === nazev));
+  }
+}
+
+function ukazPrihlaseni() {
+  smeny = [];
+  pacienti = [];
+  prvek("rozhrani").hidden = true;
+  prvek("zalozka-pacienti").hidden = true;
+  prvek("smeny").replaceChildren();
+  prvek("seznam").replaceChildren();
+  prvek("uzivatel").textContent = "";
+  prvek("prihlaseni").hidden = false;
+}
+
+async function ukazRozhrani(uzivatel) {
+  ukazZpravu("zprava", "");
+  prvek("prihlaseni").hidden = true;
+  prvek("rozhrani").hidden = false;
+  prvek("uzivatel").textContent = uzivatel.email;
+  prvek("filtr").value = "nova";
+  otevriZalozku("rozpis");
+  await Promise.all([nactiRozpis(), nactiSpravu()]);
+}
+
+async function prihlasit(udalost) {
+  udalost.preventDefault();
+  prvek("prihlasit").disabled = true;
+  ukazZpravu("zprava", "Přihlašuji…");
+  const { data, error } = await klient.auth.signInWithPassword({
+    email: prvek("email").value.trim(),
+    password: prvek("heslo").value,
+  });
+  prvek("prihlasit").disabled = false;
+  prvek("heslo").value = "";
+  if (error) {
+    ukazZpravu("zprava", error.code === "invalid_credentials"
+      ? "Nesprávný e-mail nebo heslo."
+      : "Přihlášení se nepovedlo. Zkuste to prosím později.", true);
+    return;
+  }
+  await ukazRozhrani(data.user);
+}
+
+async function odhlasit() {
+  // "local" odhlásí jen toto zařízení.
+  const { error } = await klient.auth.signOut({ scope: "local" });
+  if (error) {
+    ukazZpravu("zprava", "Odhlášení se nepovedlo. Zkuste to znovu.", true);
+    return;
+  }
+  ukazPrihlaseni();
+  ukazZpravu("zprava", "Byli jste odhlášeni.");
 }
 
 async function start() {
   if (!window.supabase) {
-    ukazZpravu("Přihlášení se nepodařilo načíst. Zkontrolujte připojení a obnovte stránku.", true);
+    ukazZpravu("zprava", "Přihlášení se nepodařilo načíst. Zkontrolujte připojení a obnovte stránku.", true);
     return;
   }
-  const klient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  klient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  prvek("prihlaseni").addEventListener("submit", async (udalost) => {
-    udalost.preventDefault();
-    prvek("prihlasit").disabled = true;
-    ukazZpravu("Přihlašuji…");
-    const { data, error } = await klient.auth.signInWithPassword({
-      email: prvek("email").value.trim(),
-      password: prvek("heslo").value,
-    });
-    prvek("prihlasit").disabled = false;
-    prvek("heslo").value = "";
-    if (error) {
-      ukazZpravu(error.code === "invalid_credentials"
-        ? "Nesprávný e-mail nebo heslo."
-        : "Přihlášení se nepovedlo. Zkuste to prosím později.", true);
-      return;
-    }
-    await Promise.all([ukazRozpis(klient, data.user), ukazSpravu(klient)]);
-  });
+  for (const [stav, nazev] of [...Object.entries(STAVY), ["vse", "Všechny"]]) {
+    prvek("filtr").add(new Option(nazev, stav));
+  }
+  prvek("prihlaseni").addEventListener("submit", prihlasit);
+  prvek("odhlasit").addEventListener("click", odhlasit);
+  prvek("zalozka-rozpis").addEventListener("click", () => otevriZalozku("rozpis"));
+  prvek("zalozka-pacienti").addEventListener("click", () => otevriZalozku("pacienti"));
+  prvek("filtr").addEventListener("change", vykresliPacienty);
+  prvek("obnovit").addEventListener("click", nactiPacienty);
+  prvek("export-rozpis").addEventListener("click", () => stahniCsv("rozpis", SLOUPCE_ROZPISU,
+    smeny.map((s) => ({ ...s, od: s.od.slice(0, 5), do: s.do.slice(0, 5) }))));
+  prvek("export-pacienti").addEventListener("click", () => stahniCsv("pacienti", SLOUPCE_PACIENTU,
+    zobrazeniPacienti().map((p) => ({ ...p, vytvoreno: ceskyCas(p.vytvoreno), stav: STAVY[p.stav] }))));
 
-  prvek("export").addEventListener("click", () => stahniRegistrace(klient));
-
-  prvek("odhlasit").addEventListener("click", async () => {
-    // "local" odhlásí jen toto zařízení.
-    const { error } = await klient.auth.signOut({ scope: "local" });
-    if (error) {
-      ukazZpravu("Odhlášení se nepovedlo. Zkuste to znovu.", true);
-      return;
-    }
-    ukazPrihlaseni();
-    ukazZpravu("Byli jste odhlášeni.");
-  });
-
-  // Kdo se už dříve přihlásil, uvidí rozpis rovnou.
+  // Kdo se už dříve přihlásil, uvidí rozhraní rovnou.
   const { data } = await klient.auth.getSession();
-  if (data.session) await Promise.all([ukazRozpis(klient, data.session.user), ukazSpravu(klient)]);
+  if (data.session) await ukazRozhrani(data.session.user);
   else ukazPrihlaseni();
 }
 

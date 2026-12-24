@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Pro zaměstnance | Poliklinika Lipový dvůr</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
@@ -31,34 +31,47 @@
       <button id="prihlasit" class="tlacitko" type="submit">Přihlásit se</button>
     </form>
 
-    <section id="rozpis" hidden>
+    <div id="rozhrani" hidden>
       <div class="rozpis-hlavicka">
-        <h2>Můj rozpis</h2>
+        <p>Přihlášený uživatel: <strong id="uzivatel"></strong></p>
         <button id="odhlasit" class="tlacitko druhotne" type="button">Odhlásit se</button>
       </div>
-      <p>Přihlášený uživatel: <strong id="uzivatel"></strong></p>
-      <div class="tabulka-obal">
-        <table id="tabulka" hidden>
-          <thead>
-            <tr><th scope="col">Datum</th><th scope="col">Čas</th><th scope="col">Ordinace</th><th scope="col">Poznámka</th></tr>
-          </thead>
-          <tbody id="smeny"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <section id="sprava" class="karta sprava" hidden>
-      <h2>Registrace pacientů</h2>
-      <p>Stáhne všechny zkušební registrace jako soubor pro Excel.</p>
-      <button id="export" class="tlacitko" type="button">Stáhnout pro Excel</button>
-      <p id="zprava-export" role="status"></p>
-    </section>
+      <div class="zalozky" role="tablist" aria-label="Části rozhraní">
+        <button id="zalozka-rozpis" type="button" role="tab" aria-controls="rozpis" aria-selected="true">Můj rozpis</button>
+        <button id="zalozka-pacienti" type="button" role="tab" aria-controls="pacienti" aria-selected="false" hidden>Noví pacienti <span id="pocet-novych" class="pocet" hidden></span></button>
+      </div>
+
+      <section id="rozpis" role="tabpanel" aria-labelledby="zalozka-rozpis">
+        <div class="tabulka-obal">
+          <table id="tabulka" hidden>
+            <thead>
+              <tr><th scope="col">Datum</th><th scope="col">Čas</th><th scope="col">Ordinace</th><th scope="col">Poznámka</th></tr>
+            </thead>
+            <tbody id="smeny"></tbody>
+          </table>
+        </div>
+        <p id="zprava-rozpis" role="status"></p>
+        <button id="export-rozpis" class="tlacitko" type="button" hidden>Stáhnout rozpis pro Excel</button>
+      </section>
+
+      <section id="pacienti" role="tabpanel" aria-labelledby="zalozka-pacienti" hidden>
+        <div class="ovladani">
+          <label for="filtr">Zobrazit</label>
+          <select id="filtr"></select>
+          <button id="obnovit" class="tlacitko druhotne" type="button">Obnovit</button>
+        </div>
+        <div id="seznam" class="karty"></div>
+        <p id="zprava-pacienti" role="status"></p>
+        <button id="export-pacienti" class="tlacitko" type="button" hidden>Stáhnout zobrazené pro Excel</button>
+      </section>
+    </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
     integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"
     crossorigin="anonymous"></script>
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

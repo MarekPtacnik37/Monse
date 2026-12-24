@@ -89,3 +89,14 @@ create policy "registrace cte jen spravce"
 
 -- Přidání správce:
 -- insert into public.spravci (user_id) values ('ID-UZIVATELE');
+
+-- Stav registrace: mění ho jen správce.
+alter table public.registrace
+  add column stav text not null default 'nova'
+  check (stav in ('nova','kontaktovan','prijat','odmitnut'));
+
+grant update (stav) on public.registrace to authenticated;
+create policy "stav meni jen spravce"
+  on public.registrace for update to authenticated
+  using (exists (select 1 from public.spravci s where s.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.spravci s where s.user_id = (select auth.uid())));
