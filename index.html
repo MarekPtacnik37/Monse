@@ -5,100 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Poliklinika Lipový dvůr (ukázkový web)</title>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
 
-  <header>
-    <div class="obal horni">
-      <a class="logo" href="index.html">Lipový dvůr <small>ukázková poliklinika</small></a>
-      <div class="rychle">
-        <a class="ovalne" href="registrace.html">on-line registrace</a>
-        <a class="ovalne" href="objednani.html">objednat se</a>
-      </div>
-    </div>
-    <nav class="menu" aria-label="Hlavní menu">
-      <div class="obal">
+  <header class="hlavicka">
+    <div class="obal hlavicka-obsah">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13M16 21l-5-5M16 17l5-5M16 25C6 23 3 16 5 9c4-4 9-3 11 0 2-3 7-4 11 0 2 7-1 14-11 16Z"/></svg>
+        Lipový dvůr
+      </a>
+      <nav class="menu" aria-label="Hlavní menu">
         <a href="index.html#ordinace">Ordinace</a>
         <a href="index.html#sluzby">Služby</a>
         <a href="index.html#hodiny">Ordinační hodiny</a>
         <a href="index.html#lekarka">Náš tým</a>
         <a href="index.html#pacienti">Pro pacienty</a>
         <a href="zamestnanci.html">Pro zaměstnance</a>
-      </div>
-    </nav>
+      </nav>
+      <a class="tlacitko" href="objednani.html">Objednat se</a>
+    </div>
   </header>
 
   <main>
-    <div class="obal dvousloupec">
-      <section id="vyveska">
-        <h1>Vývěska ordinace</h1>
-        <article class="vyveska">
-          <h2>Provoz o svátcích</h2>
-          <p>Mezi svátky ordinujeme v omezeném režimu. Do ordinace prosím nejdřív napište.</p>
-          <p><a href="#hodiny">Ordinační hodiny</a></p>
-        </article>
-        <article class="vyveska">
-          <h2>Bez objednání</h2>
-          <p>Neobjednané pacienty s akutními potížemi bereme první dvě hodiny provozu.</p>
-        </article>
-      </section>
+    <section class="uvod">
+      <div class="obal uvod-obsah">
+        <div>
+          <h1>Váš lékař, blízko a bez spěchu.</h1>
+          <p class="perex">Praktičtí lékaři, gastroenterologie a péče pro firmy. Dvě budovy, jeden tým.</p>
+          <div class="akce">
+            <a class="tlacitko velke" href="objednani.html">Objednat se</a>
+            <a class="tlacitko velke druhotne" href="registrace.html">Registrovat se jako nový pacient</a>
+          </div>
+        </div>
+        <aside class="dnes-karta" aria-labelledby="dnes-nadpis">
+          <h2 id="dnes-nadpis">Ordinační hodiny</h2>
+          <p id="dnes-text">Hodiny jednotlivých ordinací najdete v tabulce.</p>
+          <ul id="dnes-seznam"></ul>
+          <a href="#hodiny">Celý týden</a>
+        </aside>
+      </div>
+    </section>
 
-      <aside id="kontakt">
-        <h2>Rychlé kontakty</h2>
-        <address>
-          <p><strong>Praktický lékař, hlavní budova</strong><br>Smyšlená 1, Ukázkov<br>e-mail: ordinace-a@example.com</p>
-          <p><strong>Praktický lékař, pobočka</strong><br>Vymyšlená 2, Ukázkov<br>e-mail: ordinace-b@example.com</p>
-          <p><strong>Gastroenterologie</strong><br>Smyšlená 1, Ukázkov<br>e-mail: ordinace-c@example.com</p>
-        </address>
-      </aside>
-    </div>
+    <section id="vyveska" class="obal vyveska">
+      <h2>Vývěska</h2>
+      <article>
+        <h3>Provoz o svátcích</h3>
+        <p>Mezi svátky ordinujeme v omezeném režimu. Do ordinace prosím nejdřív napište.</p>
+      </article>
+      <article>
+        <h3>Přijdete bez objednání?</h3>
+        <p>Pacienty s akutními potížemi bereme první dvě hodiny provozu.</p>
+      </article>
+    </section>
 
     <section id="ordinace" class="obal">
       <h2>Ordinace</h2>
       <div class="karty">
         <article class="karta">
           <h3>Ordinace A</h3>
-          <p>Praktický lékař, hlavní budova. Preventivní prohlídky, očkování a běžná léčba.</p>
+          <p><strong>Praktický lékař, hlavní budova</strong></p>
+          <p>Preventivní prohlídky, očkování a běžná léčba.</p>
+          <address>Smyšlená 1, Ukázkov<br>ordinace-a@example.com</address>
         </article>
         <article class="karta">
           <h3>Ordinace B</h3>
-          <p>Praktický lékař, druhá pobočka. Stejná péče blíž těm, kdo bydlí na okraji města.</p>
+          <p><strong>Praktický lékař, pobočka</strong></p>
+          <p>Stejná péče blíž těm, kdo bydlí na okraji města.</p>
+          <address>Vymyšlená 2, Ukázkov<br>ordinace-b@example.com</address>
         </article>
         <article class="karta">
           <h3>Ordinace C</h3>
-          <p>Gastroenterologie. Vyšetření trávicího ústrojí a poradna.</p>
+          <p><strong>Gastroenterologie, hlavní budova</strong></p>
+          <p>Vyšetření trávicího ústrojí a poradna.</p>
+          <address>Smyšlená 1, Ukázkov<br>ordinace-c@example.com</address>
         </article>
-      </div>
-    </section>
-
-    <section id="sluzby" class="obal">
-      <h2>Služby</h2>
-      <div class="karty">
-        <article class="karta">
-          <h3>Preventivní prohlídky</h3>
-          <p>Pravidelná kontrola zdraví. Kdy na ni máte nárok, vám řekneme v ordinaci.</p>
-        </article>
-        <article class="karta">
-          <h3>Očkování</h3>
-          <p>Povinné i doporučené očkování včetně poradenství před cestou.</p>
-        </article>
-        <article class="karta">
-          <h3>Pro firmy</h3>
-          <p>Pracovnělékařské služby: vstupní, pravidelné i výstupní prohlídky zaměstnanců.</p>
-        </article>
-      </div>
-      <h3 class="podnadpis">Ceník (smyšlené ceny)</h3>
-      <div class="tabulka-obal">
-        <table>
-          <thead><tr><th scope="col">Výkon nehrazený pojišťovnou</th><th scope="col">Cena</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Potvrzení pro řidiče</th><td>500 Kč</td></tr>
-            <tr><th scope="row">Vstupní prohlídka do práce</th><td>600 Kč</td></tr>
-            <tr><th scope="row">Výpis z dokumentace</th><td>200 Kč</td></tr>
-          </tbody>
-        </table>
       </div>
     </section>
 
@@ -120,18 +102,44 @@
       </div>
     </section>
 
-    <section id="lekarka" class="obal">
-      <h2>Hlavní lékařka</h2>
-      <article class="karta lekarka">
-        <div class="monogram" aria-hidden="true">MP</div>
+    <section id="lekarka" class="tym">
+      <div class="obal tym-obsah">
+        <blockquote>„Nejdřív poslouchat, potom léčit. A úsměv třikrát denně, klidně i po jídle.“</blockquote>
         <div>
-          <h3>MUDr. Miguelka Ptáčníková</h3>
+          <h2>MUDr. Miguelka Ptáčníková</h2>
           <p class="podtitul">Hlavní lékařka polikliniky, 16 atestací</p>
           <p>Nejlepší doktorka na světě. Aspoň to o ní říká celý Lipový dvůr. Má šestnáct atestací a o sedmnácté prý už přemýšlí.</p>
           <p>Na každého pacienta si udělá čas, všechno vysvětlí srozumitelně a dobrou náladu předepisuje bez receptu.</p>
-          <blockquote>„Nejdřív poslouchat, potom léčit. A úsměv třikrát denně, klidně i po jídle.“</blockquote>
         </div>
-      </article>
+      </div>
+    </section>
+
+    <section id="sluzby" class="obal dvousloupec">
+      <div>
+        <h2>Služby</h2>
+        <dl class="sluzby">
+          <dt>Preventivní prohlídky</dt>
+          <dd>Pravidelná kontrola zdraví. Kdy na ni máte nárok, vám řekneme v ordinaci.</dd>
+          <dt>Očkování</dt>
+          <dd>Povinné i doporučené, včetně poradenství před cestou.</dd>
+          <dt>Pro firmy</dt>
+          <dd>Vstupní, pravidelné i výstupní prohlídky zaměstnanců.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Ceník</h2>
+        <div class="tabulka-obal">
+        <table>
+          <thead><tr><th scope="col">Výkon nehrazený pojišťovnou</th><th scope="col">Cena</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Potvrzení pro řidiče</th><td>500 Kč</td></tr>
+            <tr><th scope="row">Vstupní prohlídka do práce</th><td>600 Kč</td></tr>
+            <tr><th scope="row">Výpis z dokumentace</th><td>200 Kč</td></tr>
+          </tbody>
+        </table>
+      </div>
+        <p class="poznamka">Ceny jsou smyšlené.</p>
+      </div>
     </section>
 
     <section id="pacienti" class="obal">
@@ -140,23 +148,29 @@
         <article class="karta">
           <h3>Nový pacient</h3>
           <p>Vyzkoušejte zkušební registraci se smyšlenými údaji.</p>
-          <p><a href="registrace.html">Otevřít on-line registraci</a></p>
-        </article>
-        <article class="karta">
-          <h3>První návštěva</h3>
-          <p>Vezměte si s sebou průkaz pojištěnce a seznam léků, které užíváte.</p>
+          <p><a href="registrace.html">Otevřít registraci</a></p>
         </article>
         <article class="karta">
           <h3>Objednání</h3>
           <p>Na prohlídku se prosím objednejte předem. Akutní potíže řešíme týž den.</p>
           <p><a href="objednani.html">Požádat o termín</a></p>
         </article>
+        <article class="karta">
+          <h3>První návštěva</h3>
+          <p>Vezměte si s sebou průkaz pojištěnce a seznam léků, které užíváte.</p>
+        </article>
       </div>
     </section>
   </main>
 
   <footer class="paticka">
-    <div class="obal">Poliklinika Lipový dvůr je smyšlené zařízení vytvořené jako ukázka.</div>
+    <div class="obal">
+      <strong>Poliklinika Lipový dvůr</strong>
+      <span>Smyšlené zařízení vytvořené jako ukázka.</span>
+      <a href="zamestnanci.html">Pro zaměstnance</a>
+    </div>
   </footer>
+
+  <script src="uvod.js?v=10"></script>
 </body>
 </html>

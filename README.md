@@ -16,6 +16,8 @@ vidí svůj rozpis směn. Všechny názvy, texty a údaje jsou vymyšlené.
 | `excel.js` | Čtení rozpisu z Excelu (.xlsx) |
 | `prehled.js` | Přehled směn všech zaměstnanců |
 | `nahrani.js` | Náhled a uložení směn z Excelu |
+| `uvod.js` | Karta s dnešními ordinačními hodinami |
+| `fonty/` | Písma Bricolage Grotesque a Figtree (licence OFL) |
 | `styles.css` | Vzhled všech stránek |
 | `app.js` | Přihlášení, práva, záložky a export (společné) |
 | `rozpis.js` | Můj rozpis |

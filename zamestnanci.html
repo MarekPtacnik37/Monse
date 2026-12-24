@@ -5,26 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Rozpis směn | Poliklinika Lipový dvůr</title>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
 
-  <header>
-    <div class="obal horni">
-      <a class="logo" href="index.html">Lipový dvůr <small>pro zaměstnance</small></a>
-      <div id="ucet" class="rychle" hidden>
-        <span id="uzivatel"></span>
-        <button id="odhlasit" class="ovalne" type="button">odhlásit se</button>
-      </div>
-    </div>
-    <nav class="menu" aria-label="Oddíly pro zaměstnance">
-      <div class="obal">
+  <header class="hlavicka">
+    <div class="obal hlavicka-obsah">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13M16 21l-5-5M16 17l5-5M16 25C6 23 3 16 5 9c4-4 9-3 11 0 2-3 7-4 11 0 2 7-1 14-11 16Z"/></svg>
+        Lipový dvůr
+      </a>
+      <nav class="menu" aria-label="Oddíly pro zaměstnance">
         <a href="zamestnanci.html" aria-current="page">Rozpis směn</a>
         <a id="odkaz-pacienti" href="pacienti.html" hidden>Pacienti</a>
         <a href="index.html">Zpět na web</a>
+      </nav>
+      <div id="ucet" class="ucet" hidden>
+        <span id="uzivatel"></span>
+        <button id="odhlasit" class="tlacitko druhotne" type="button">Odhlásit se</button>
       </div>
-    </nav>
+    </div>
   </header>
 
   <main class="obal">
@@ -124,11 +125,11 @@
   <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.4/umd/index.js"
     integrity="sha384-bxcNocVyd53tIGbbYK6eQ/7YKvsW6+L69qRFs2GseZKZiBPf7vi+pH9dNO5nPOBX"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=9"></script>
-  <script src="app.js?v=9"></script>
-  <script src="rozpis.js?v=9"></script>
-  <script src="prehled.js?v=9"></script>
-  <script src="excel.js?v=9"></script>
-  <script src="nahrani.js?v=9"></script>
+  <script src="config.js?v=10"></script>
+  <script src="app.js?v=10"></script>
+  <script src="rozpis.js?v=10"></script>
+  <script src="prehled.js?v=10"></script>
+  <script src="excel.js?v=10"></script>
+  <script src="nahrani.js?v=10"></script>
 </body>
 </html>
