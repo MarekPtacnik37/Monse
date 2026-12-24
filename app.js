@@ -8,6 +8,8 @@ function ukazZpravu(text, jeChyba = false) {
 
 function ukazPrihlaseni() {
   prvek("rozpis").hidden = true;
+  prvek("sprava").hidden = true;
+  prvek("zprava-export").textContent = "";
   prvek("smeny").replaceChildren();
   prvek("uzivatel").textContent = "";
   prvek("prihlaseni").hidden = false;
@@ -58,6 +60,61 @@ async function ukazRozpis(klient, uzivatel) {
   ukazZpravu(data.length ? "" : "Zatím nemáte žádné směny.");
 }
 
+// Tlačítko pro export vidí jen správce. Samotná data hlídá databáze (RLS).
+async function ukazSpravu(klient) {
+  const { data } = await klient.from("spravci").select("user_id");
+  prvek("sprava").hidden = !data?.length || prvek("rozpis").hidden;
+}
+
+const SLOUPCE = {
+  id: "Číslo", vytvoreno: "Odesláno", titul: "Titul", jmeno: "Jméno", prijmeni: "Příjmení",
+  email: "E-mail", telefon: "Telefon", bydliste: "Adresa", datum_narozeni: "Datum narození",
+  pojistovna: "Pojišťovna", ordinace: "Ordinace",
+};
+
+function bunkaCsv(hodnota) {
+  let text = String(hodnota ?? "");
+  // Apostrof zabrání Excelu spustit text jako vzorec.
+  if (/^[\s=+@-]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+function vytvorCsv(registrace) {
+  const radky = registrace.map((r) => Object.keys(SLOUPCE).map((sloupec) =>
+    bunkaCsv(sloupec === "vytvoreno" ? new Date(r.vytvoreno).toLocaleString("cs-CZ") : r[sloupec])
+  ).join(";"));
+  // Znak \uFEFF a středníky zajistí správnou češtinu a sloupce v českém Excelu.
+  return "\uFEFF" + [Object.values(SLOUPCE).map(bunkaCsv).join(";"), ...radky].join("\r\n");
+}
+
+async function stahniRegistrace(klient) {
+  const zprava = prvek("zprava-export");
+  prvek("export").disabled = true;
+  zprava.className = "";
+  zprava.textContent = "Připravuji soubor…";
+  const { data, error } = await klient
+    .from("registrace").select(Object.keys(SLOUPCE).join(", ")).order("id");
+  prvek("export").disabled = false;
+  if (error) {
+    zprava.className = "chyba";
+    zprava.textContent = "Export se nepovedl. Zkuste to znovu.";
+    return;
+  }
+  if (!data.length) {
+    zprava.textContent = "Zatím tu nejsou žádné registrace.";
+    return;
+  }
+  const adresa = URL.createObjectURL(new Blob([vytvorCsv(data)], { type: "text/csv;charset=utf-8" }));
+  const odkaz = document.createElement("a");
+  odkaz.href = adresa;
+  odkaz.download = `registrace-${dnesniDatum()}.csv`;
+  document.body.append(odkaz);
+  odkaz.click();
+  odkaz.remove();
+  setTimeout(() => URL.revokeObjectURL(adresa), 60000);
+  zprava.textContent = `Hotovo, počet registrací v souboru: ${data.length}.`;
+}
+
 async function start() {
   if (!window.supabase) {
     ukazZpravu("Přihlášení se nepodařilo načíst. Zkontrolujte připojení a obnovte stránku.", true);
@@ -81,8 +138,10 @@ async function start() {
         : "Přihlášení se nepovedlo. Zkuste to prosím později.", true);
       return;
     }
-    await ukazRozpis(klient, data.user);
+    await Promise.all([ukazRozpis(klient, data.user), ukazSpravu(klient)]);
   });
+
+  prvek("export").addEventListener("click", () => stahniRegistrace(klient));
 
   prvek("odhlasit").addEventListener("click", async () => {
     // "local" odhlásí jen toto zařízení.
@@ -97,7 +156,7 @@ async function start() {
 
   // Kdo se už dříve přihlásil, uvidí rozpis rovnou.
   const { data } = await klient.auth.getSession();
-  if (data.session) await ukazRozpis(klient, data.session.user);
+  if (data.session) await Promise.all([ukazRozpis(klient, data.session.user), ukazSpravu(klient)]);
   else ukazPrihlaseni();
 }
 

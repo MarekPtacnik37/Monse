@@ -12,7 +12,7 @@ vidí svůj rozpis směn. Všechny názvy, texty a údaje jsou vymyšlené.
 | `registrace.html` | Zkušební registrace pacienta |
 | `registrace.js` | Odeslání registrace do databáze |
 | `styles.css` | Vzhled všech stránek |
-| `app.js` | Přihlášení a načtení směn |
+| `app.js` | Přihlášení, načtení směn a export registrací |
 | `config.js` | Adresa Supabase a veřejný (publishable) klíč |
 | `supabase.sql` | Podoba databáze, záloha pro nový projekt |
 
@@ -22,13 +22,13 @@ GitHub: **Settings > Pages > Deploy from a branch > main, / (root)**
 
 ## Export registrací do Excelu
 
-1. Supabase: **Table Editor > registrace > Export > CSV**
-2. Excel: **Data > Z textu/CSV**, kódování **UTF-8**, oddělovač **čárka**
+Správce se přihlásí v části **Pro zaměstnance** a klepne na **Stáhnout pro Excel**.
+Správce je ten, kdo má své ID uživatele v tabulce `spravci` v Supabase.
 
 ## Pravidla bezpečnosti
 
 - Do repozitáře nikdy nepatří hesla, secret ani `service_role` klíč.
 - RLS u tabulky `smeny` se nesmí vypnout.
 - V Supabase má být vypnuté „Allow new users to sign up“.
-- Tabulka `registrace` je jen pro smyšlené údaje. Web do ní zapisuje, ale číst ji nesmí.
+- Tabulka `registrace` je jen pro smyšlené údaje. Veřejnost do ní jen zapisuje, číst ji smí jen správce.
 - Nepoužívat skutečné ani citlivé údaje.

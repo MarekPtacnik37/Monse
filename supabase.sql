@@ -46,7 +46,7 @@ create table public.registrace (
   smyslene_udaje boolean not null check (smyslene_udaje)
 );
 
--- Web smí jen vkládat. Číst, měnit ani mazat registrace nemůže.
+-- Veřejnost smí jen vkládat. Číst smí jen správce (viz níže).
 alter table public.registrace enable row level security;
 revoke all on public.registrace from anon, authenticated;
 grant insert (titul, jmeno, prijmeni, email, telefon, bydliste, datum_narozeni, pojistovna, ordinace, smyslene_udaje)
@@ -70,3 +70,22 @@ revoke all on function public.registrace_limit() from public, anon, authenticate
 
 create trigger registrace_limit before insert on public.registrace
   for each row execute function public.registrace_limit();
+
+-- Správci: jen oni smějí číst a exportovat registrace.
+create table public.spravci (
+  user_id uuid primary key references auth.users (id) on delete cascade
+);
+alter table public.spravci enable row level security;
+revoke all on public.spravci from anon, authenticated;
+grant select on public.spravci to authenticated;
+create policy "kazdy vidi jen svoje opravneni"
+  on public.spravci for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+grant select on public.registrace to authenticated;
+create policy "registrace cte jen spravce"
+  on public.registrace for select to authenticated
+  using (exists (select 1 from public.spravci s where s.user_id = (select auth.uid())));
+
+-- Přidání správce:
+-- insert into public.spravci (user_id) values ('ID-UZIVATELE');

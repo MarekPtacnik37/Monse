@@ -106,6 +106,7 @@ thead th { background: var(--svetla); }
 .formular button { margin-top: 20px; }
 .formular #vyplnit { margin-top: 0; }
 .formular .souhlas { display: flex; gap: 10px; align-items: baseline; margin-top: 20px; }
+.sprava { margin-top: 32px; }
 .varovani { padding: 14px 16px; border-left: 4px solid #b88700; background: #fff3cd; color: #4d3b00; }
 .uspech { color: var(--barva); font-weight: 600; }
 .podnadpis { margin-top: 28px; }

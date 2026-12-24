@@ -1,5 +1,5 @@
 // Odeslání zkušební registrace do databáze.
-// Web smí registrace jen zapisovat, přečíst je nemůže (hlídá to databáze).
+// Veřejnost smí jen zapisovat. Číst smí jen přihlášený správce (hlídá to databáze).
 const formular = document.getElementById("registrace");
 const zprava = document.getElementById("zprava");
 const tlacitko = document.getElementById("odeslat");
