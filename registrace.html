@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>On-line registrace | Poliklinika Lipový dvůr</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
+
+  <header class="hlavicka">
+    <div class="obal hlavicka-obsah">
+      <a class="logo" href="index.html">Poliklinika Lipový dvůr</a>
+      <nav aria-label="Hlavní menu"><a href="index.html">Zpět na web</a></nav>
+    </div>
+  </header>
+
+  <main class="obal">
+    <h1>On-line registrace pacienta</h1>
+    <p class="varovani"><strong>Zkušební formulář.</strong> Nevyplňujte skutečné osobní ani zdravotní údaje. Nikdo vás nebude kontaktovat a k lékaři se tím neregistrujete. E-mail musí končit na @example.com.</p>
+    <noscript><p class="chyba">Pro odeslání zapněte v prohlížeči JavaScript.</p></noscript>
+
+    <form id="registrace" class="karta formular" method="post">
+      <button id="vyplnit" class="tlacitko druhotne" type="button">Vyplnit smyšlenými údaji</button>
+
+      <label for="titul">Titul (nepovinné)</label>
+      <input id="titul" name="titul" maxlength="20" autocomplete="off">
+      <label for="jmeno">Jméno</label>
+      <input id="jmeno" name="jmeno" maxlength="60" autocomplete="off" required>
+      <label for="prijmeni">Příjmení</label>
+      <input id="prijmeni" name="prijmeni" maxlength="60" autocomplete="off" required>
+      <label for="email">E-mail (končí na @example.com)</label>
+      <input id="email" name="email" type="email" maxlength="100" autocomplete="off" required
+        pattern="[A-Za-z0-9][A-Za-z0-9._\-]*@example\.com" title="Použijte smyšlený e-mail, který končí na @example.com">
+      <label for="telefon">Telefon (bez předvolby)</label>
+      <input id="telefon" name="telefon" type="tel" autocomplete="off" required
+        pattern="[0-9][0-9 ]{8,14}" title="Aspoň 9 číslic, bez +420">
+      <label for="bydliste">Adresa</label>
+      <input id="bydliste" name="bydliste" maxlength="150" autocomplete="off" required>
+      <label for="datum_narozeni">Datum narození</label>
+      <input id="datum_narozeni" name="datum_narozeni" type="date" min="1900-01-01" autocomplete="off" required>
+      <label for="pojistovna">Zdravotní pojišťovna</label>
+      <select id="pojistovna" name="pojistovna" required>
+        <option value="">Vyberte…</option>
+        <option value="111">111 VZP</option>
+        <option value="201">201 VoZP</option>
+        <option value="205">205 ČPZP</option>
+        <option value="207">207 OZP</option>
+        <option value="209">209 ZPŠ</option>
+        <option value="211">211 ZP MV ČR</option>
+        <option value="213">213 RBP</option>
+      </select>
+      <label for="ordinace">Ordinace</label>
+      <select id="ordinace" name="ordinace" required>
+        <option value="">Vyberte…</option>
+        <option>Ordinace A</option>
+        <option>Ordinace B</option>
+        <option>Ordinace C</option>
+      </select>
+      <label class="souhlas"><input id="smyslene_udaje" type="checkbox" required> Potvrzuji, že všechny údaje jsou smyšlené.</label>
+
+      <button id="odeslat" class="tlacitko" type="submit">Odeslat registraci</button>
+    </form>
+    <p id="zprava" role="status"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="registrace.js"></script>
+</body>
+</html>

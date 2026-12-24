@@ -28,3 +28,45 @@ create policy "kazdy vidi jen svoje smeny"
 -- Příklad přidání směny (ID uživatele: Supabase > Authentication > Users):
 -- insert into public.smeny (user_id, datum, od, "do", ordinace)
 -- values ('ID-UZIVATELE', '2026-12-24', '08:00', '14:00', 'Ordinace A');
+
+-- Zkušební registrace pacientů (jen smyšlené údaje, nejvýš 200 záznamů).
+-- Kontroly na začátku textu brání tomu, aby Excel spustil text jako vzorec.
+create table public.registrace (
+  id bigint generated always as identity primary key,
+  vytvoreno timestamptz not null default now(),
+  titul text check (char_length(titul) <= 20 and titul !~ '^[[:space:]=+@-]'),
+  jmeno text not null check (char_length(jmeno) between 1 and 60 and jmeno !~ '^[[:space:]=+@-]'),
+  prijmeni text not null check (char_length(prijmeni) between 1 and 60 and prijmeni !~ '^[[:space:]=+@-]'),
+  email text not null check (char_length(email) <= 100 and email ~* '^[a-z0-9][a-z0-9._-]*@example\.com$'),
+  telefon text not null check (telefon ~ '^[0-9][0-9 ]{8,14}$'),
+  bydliste text not null check (char_length(bydliste) between 1 and 150 and bydliste !~ '^[[:space:]=+@-]'),
+  datum_narozeni date not null check (datum_narozeni >= date '1900-01-01'),
+  pojistovna text not null check (pojistovna in ('111','201','205','207','209','211','213')),
+  ordinace text not null check (ordinace in ('Ordinace A','Ordinace B','Ordinace C')),
+  smyslene_udaje boolean not null check (smyslene_udaje)
+);
+
+-- Web smí jen vkládat. Číst, měnit ani mazat registrace nemůže.
+alter table public.registrace enable row level security;
+revoke all on public.registrace from anon, authenticated;
+grant insert (titul, jmeno, prijmeni, email, telefon, bydliste, datum_narozeni, pojistovna, ordinace, smyslene_udaje)
+  on public.registrace to anon, authenticated;
+
+create policy "verejnost smi jen odeslat registraci"
+  on public.registrace for insert to anon, authenticated
+  with check (smyslene_udaje);
+
+create function public.registrace_limit() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if (select count(*) from public.registrace) >= 200 then
+    raise exception 'Ukazka je plna' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.registrace_limit() from public, anon, authenticated;
+
+create trigger registrace_limit before insert on public.registrace
+  for each row execute function public.registrace_limit();

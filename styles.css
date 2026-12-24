@@ -94,14 +94,21 @@ thead th { background: var(--svetla); }
 
 .formular { max-width: 400px; }
 .formular label { display: block; margin-top: 12px; }
-.formular input {
+.formular input:not([type="checkbox"]), .formular select {
   width: 100%;
   padding: 10px;
   border: 1px solid #71817f;
   border-radius: 6px;
+  background: #fff;
+  color: inherit;
   font: inherit;
 }
 .formular button { margin-top: 20px; }
+.formular #vyplnit { margin-top: 0; }
+.formular .souhlas { display: flex; gap: 10px; align-items: baseline; margin-top: 20px; }
+.varovani { padding: 14px 16px; border-left: 4px solid #b88700; background: #fff3cd; color: #4d3b00; }
+.uspech { color: var(--barva); font-weight: 600; }
+.podnadpis { margin-top: 28px; }
 .rozpis-hlavicka { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .rozpis-hlavicka h2 { margin: 0; }
 .chyba { color: var(--chyba); font-weight: 600; }
