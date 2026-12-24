@@ -1,6 +1,7 @@
 // Záložka Směny: nahrání rozpisu z Excelu, náhled změn a uložení.
 // Uložit smí jen správce, hlídá to databáze (funkce nahraj_smeny).
 const nahrani = (() => {
+  const SKUPINY = { sestry: "sestry", lekari: "lékaři", ostatni: "zaměstnanci" };
   let rozpisy = [];
   let rozpis = null;
   let ucty = [];
@@ -13,6 +14,8 @@ const nahrani = (() => {
     [s.user_id, s.datum, kratkyCas(s.od), kratkyCas(s.do), s.ordinace, s.poznamka]
   );
   const nazevMesice = (iso) => ceskeDatum(iso, { month: "long", year: "numeric" });
+
+  const nazevRozpisu = (r) => `${nazevMesice(r.mesic)}, ${SKUPINY[r.skupina]}`;
 
   function smenyKUlozeni() {
     return rozpis.zapisy.filter((z) => vybrane[z.jmeno]).map((z) => ({
@@ -79,7 +82,7 @@ const nahrani = (() => {
     prvek("nahled").hidden = true;
     zprava("Připravuji náhled…");
     const [vysledekUctu, vysledekSmen] = await Promise.all([
-      klient.rpc("seznam_uctu"), klient.rpc("smeny_mesice", { p_mesic: novy.mesic }),
+      klient.rpc("seznam_uctu"), klient.rpc("smeny_mesice", { p_mesic: novy.mesic, p_skupina: novy.skupina }),
     ]);
     if (prvek("rozhrani").hidden || rozpisy[index] !== novy || prvek("list").value !== String(index)) return;
     if (vysledekUctu.error || vysledekSmen.error) {
@@ -90,9 +93,9 @@ const nahrani = (() => {
     ucty = vysledekUctu.data;
     puvodni = vysledekSmen.data;
     const jmena = [...new Set(rozpis.zapisy.map((z) => z.jmeno))].sort((a, b) => a.localeCompare(b, "cs"));
-    vybrane = Object.fromEntries(jmena.map((j) => [j, ucty.find((u) => u.jmeno === j)?.user_id || ""]));
+    vybrane = Object.fromEntries(jmena.map((j) => [j, ucty.find((u) => u.jmeno === j && u.skupina === rozpis.skupina)?.user_id || ""]));
 
-    prvek("nahled-mesic").textContent = nazevMesice(rozpis.mesic);
+    prvek("nahled-mesic").textContent = prvek("nahled-skupina").textContent = nazevRozpisu(rozpis);
     prvek("jmena").replaceChildren(...jmena.map(radekJmena));
     naplnSeznam("upozorneni", "Zkontrolujte v Excelu", rozpis.upozorneni);
     prvek("upozorneni").open = true;
@@ -129,7 +132,7 @@ const nahrani = (() => {
       return;
     }
     rozpisy = nactene;
-    prvek("list").replaceChildren(...rozpisy.map((r, i) => new Option(`${r.nazev} (${nazevMesice(r.mesic)})`, i)));
+    prvek("list").replaceChildren(...rozpisy.map((r, i) => new Option(`${r.nazev} (${nazevRozpisu(r)})`, i)));
     const letos = rozpisy.findIndex((r) => r.mesic.slice(0, 7) === dnesniDatum().slice(0, 7));
     const index = letos >= 0 ? letos : rozpisy.length - 1;
     prvek("list").value = index;
@@ -139,11 +142,11 @@ const nahrani = (() => {
 
   async function uloz() {
     const smeny = smenyKUlozeni();
-    const { mesic } = rozpis;
+    const ulozeny = rozpis;
     prvek("ulozit-smeny").disabled = true;
     zprava("Ukládám…");
     const { data, error } = await klient.rpc("nahraj_smeny", {
-      p_mesic: mesic, p_smeny: smeny,
+      p_mesic: ulozeny.mesic, p_skupina: ulozeny.skupina, p_smeny: smeny,
       p_prirazeni: Object.entries(vybrane).map(([jmeno, id]) => ({ jmeno, user_id: id || null })),
     });
     if (prvek("rozhrani").hidden) return;
@@ -153,7 +156,7 @@ const nahrani = (() => {
       return;
     }
     vymaz();
-    zprava(`Uloženo: ${nazevMesice(mesic)}, počet záznamů: ${data}.`);
+    zprava(`Uloženo: ${nazevRozpisu(ulozeny)}, počet záznamů: ${data}.`);
     await nactiRozpis();
   }
 

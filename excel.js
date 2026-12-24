@@ -50,6 +50,16 @@ const VZOR_JMENA = /^(\p{Lu}[\p{L}.'-]*(?:\s+\p{Lu}[\p{Ll}'-]\p{L}*)*)(?=\s|$)\s
 const VZOR_CASU = /(\d{1,2})(?:[,.:](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[,.:](\d{2}))?(?![\d,.:])/;
 
 const dvojcifri = (n) => String(n).padStart(2, "0");
+// Úvodní slovo nadpisu ("Sestra PL…", "Lékař GE…") určuje skupinu.
+const VZOR_SKUPINY = /^(sestr[ay]|lékař(?:i|ka|ky)?)\s+/i;
+
+function urciSkupinu(nadpisy) {
+  const slova = nadpisy.map((h) => VZOR_SKUPINY.exec(cistyText(h))?.[1].toLowerCase()).filter(Boolean);
+  const sester = slova.filter((s) => s.startsWith("s")).length;
+  if (!slova.length) return "ostatni";
+  return sester > slova.length / 2 ? "sestry" : "lekari";
+}
+
 const cistyText = (hodnota) => String(hodnota ?? "").replace(/\s+/g, " ").trim();
 
 function casText(hodiny, minuty = "00") {
@@ -139,12 +149,20 @@ function prectiRozpis({ nazev, radky, od1904 }) {
     for (let s = 0; s < Math.max(radek.length, nadpisy.length); s += 1) {
       if (s === sDatum || s === sDen) continue;
       // Sloučený nadpis platí i pro další sloupce vpravo.
-      pracoviste = cistyText(nadpisy[s]).replace(/^sestr[ay]\s+/i, "") || pracoviste;
+      pracoviste = cistyText(nadpisy[s]).replace(VZOR_SKUPINY, "") || pracoviste;
       const bunka = cistyText(radek[s]);
       if (!bunka || !pracoviste || /^[-–—\s]+$/.test(bunka)) continue;
       const nepritomnost = /dovolen/i.test(pracoviste);
-      for (const cast of bunka.split("/").map(cistyText).filter(Boolean)) {
-        const zapis = prectiZapis(cast);
+      const casti = bunka.split("/").map(cistyText).filter(Boolean);
+      const zapisyBunky = casti.map(prectiZapis);
+      // "Vzorová/Testová 7-15": čas na konci platí pro oba.
+      const posledni = zapisyBunky.at(-1);
+      if (casti.length > 1 && posledni?.od && zapisyBunky.slice(0, -1).every((z) => z && !z.od && !z.poznamka)) {
+        for (const z of zapisyBunky) [z.od, z.do, z.nejasne] = [posledni.od, posledni.do, posledni.nejasne];
+        upozorneni.push(`${kde}: „${bunka}“ (${pracoviste}), čas beru pro oba.`);
+      }
+      for (const [c, cast] of casti.entries()) {
+        const zapis = zapisyBunky[c];
         if (!zapis) {
           preskocene.add(cast);
           continue;
@@ -160,5 +178,7 @@ function prectiRozpis({ nazev, radky, od1904 }) {
       }
     }
   }
-  return { nazev, mesic: `${hlavni}-01`, zapisy, upozorneni, preskocene: [...preskocene] };
+  return {
+    nazev, skupina: urciSkupinu([...nadpisy]), mesic: `${hlavni}-01`, zapisy, upozorneni, preskocene: [...preskocene],
+  };
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Pro zaměstnance | Poliklinika Lipový dvůr</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
@@ -81,7 +81,7 @@
 
       <section id="nahrani" role="tabpanel" aria-labelledby="zalozka-nahrani" hidden>
         <h2>Nahrát směny z Excelu</h2>
-        <p>Vyberte soubor .xlsx s rozpisem. Nejdřív uvidíte náhled, uloží se až po potvrzení.</p>
+        <p>Vyberte soubor .xlsx s rozpisem sester nebo lékařů. Nejdřív uvidíte náhled, uloží se až po potvrzení.</p>
         <div class="ovladani">
           <label for="soubor">Soubor</label>
           <input id="soubor" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
@@ -103,7 +103,7 @@
           <details id="pribude"></details>
           <details id="zmizi"></details>
           <details id="preskocene"></details>
-          <p>Uložením se nahradí všechny směny tohoto měsíce na webu.</p>
+          <p>Uložením se na webu nahradí jen: <strong id="nahled-skupina"></strong>.</p>
           <button id="ulozit-smeny" class="tlacitko" type="button">Uložit směny</button>
         </div>
       </section>
@@ -117,8 +117,8 @@
     integrity="sha384-bxcNocVyd53tIGbbYK6eQ/7YKvsW6+L69qRFs2GseZKZiBPf7vi+pH9dNO5nPOBX"
     crossorigin="anonymous"></script>
   <script src="config.js"></script>
-  <script src="excel.js?v=5"></script>
-  <script src="app.js?v=5"></script>
-  <script src="nahrani.js?v=5"></script>
+  <script src="excel.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+  <script src="nahrani.js?v=6"></script>
 </body>
 </html>

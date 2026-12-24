@@ -38,7 +38,8 @@ Správce je ten, kdo má své ID uživatele v tabulce `spravci` v Supabase.
 - V buňce je příjmení a čas, například `Vzorová 7,30-14`. Dva lidé se oddělují lomítkem.
 - Sloupec, který má v nadpisu „dovolené“, se bere jako nepřítomnost.
 - Soubor se čte jen v prohlížeči. Uloží se jen směny lidí, kteří mají přiřazený účet.
-- Uložení nahradí na webu všechny směny daného měsíce.
+- Sestry a lékaři mají vlastní soubor. Skupina se pozná z nadpisů (**Sestra…**, **Lékař…**).
+- Uložení nahradí na webu jen směny dané skupiny v daném měsíci.
 - Excel se skutečnými jmény do repozitáře nikdy nepatří.
 
 ## Pravidla bezpečnosti
