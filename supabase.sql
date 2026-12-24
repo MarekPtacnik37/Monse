@@ -165,6 +165,12 @@ create index smeny_user_datum on public.smeny (user_id, datum);
 -- Sestry a lékaři se nahrávají zvlášť.
 alter table public.smeny add column skupina text check (skupina in ('sestry','lekari','ostatni'));
 
+-- Směna může patřit i člověku bez účtu, pak má jen jméno. Takovou vidí jen správce.
+alter table public.smeny add column jmeno text check (char_length(jmeno) between 1 and 80);
+alter table public.smeny alter column user_id drop not null;
+alter table public.smeny add constraint smeny_ma_osobu check (user_id is not null or jmeno is not null);
+create index smeny_datum on public.smeny (datum);
+
 -- Které jméno v Excelu patří ke kterému účtu.
 create table public.zamestnanci (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -196,18 +202,19 @@ begin
 end;
 $$;
 
--- Směny dané skupiny v měsíci (a směny bez skupiny, které nahrání také nahradí).
-create function public.smeny_mesice(p_mesic date, p_skupina text)
-returns table (user_id uuid, datum date, od time, "do" time, ordinace text, poznamka text)
+-- Směny měsíce. Se skupinou i ty bez skupiny (nahrání je nahradí), bez skupiny všechny.
+create function public.smeny_mesice(p_mesic date, p_skupina text default null)
+returns table (user_id uuid, jmeno text, skupina text, datum date, od time, "do" time, ordinace text, poznamka text)
 language plpgsql stable security definer set search_path = ''
 as $$
 begin
   perform public.over_spravce();
-  return query select s.user_id, s.datum, s.od, s."do", s.ordinace, s.poznamka
+  return query select s.user_id, s.jmeno, s.skupina, s.datum, s.od, s."do", s.ordinace, s.poznamka
     from public.smeny s
     where s.datum >= date_trunc('month', p_mesic)::date
       and s.datum < (date_trunc('month', p_mesic) + interval '1 month')::date
-      and (s.skupina = p_skupina or s.skupina is null);
+      and (p_skupina is null or s.skupina = p_skupina or s.skupina is null)
+    order by s.datum, s.od nulls last, s.id;
 end;
 $$;
 
@@ -239,10 +246,10 @@ begin
 
   delete from public.smeny s
     where s.datum >= v_od and s.datum < v_do and (s.skupina = p_skupina or s.skupina is null);
-  insert into public.smeny (user_id, datum, od, "do", ordinace, poznamka, skupina)
-    select x.user_id, x.datum, x.od, x."do", left(x.ordinace, 100), left(x.poznamka, 200), p_skupina
+  insert into public.smeny (user_id, jmeno, datum, od, "do", ordinace, poznamka, skupina)
+    select x.user_id, x.jmeno, x.datum, x.od, x."do", left(x.ordinace, 100), left(x.poznamka, 200), p_skupina
     from jsonb_to_recordset(p_smeny)
-      as x(user_id uuid, datum date, od time, "do" time, ordinace text, poznamka text);
+      as x(user_id uuid, jmeno text, datum date, od time, "do" time, ordinace text, poznamka text);
   get diagnostics v_pocet = row_count;
   return v_pocet;
 end;

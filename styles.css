@@ -92,6 +92,13 @@ td { white-space: nowrap; }
 thead th { background: var(--svetla); }
 .dnes { background: #fff8e1; font-weight: 700; }
 
+.prehled { font-size: .92rem; }
+.prehled th, .prehled td { padding: 7px 10px; border-right: 1px solid var(--cara); vertical-align: top; white-space: nowrap; }
+.prehled small { display: block; font-weight: 400; }
+.prehled th:first-child { position: sticky; left: 0; background: var(--svetla); }
+.prehled .volno td { background: #eceff0; }
+.prehled .dnes td, .prehled .dnes th:first-child { background: #fff8e1; }
+
 .formular { max-width: 400px; }
 .formular label { display: block; margin-top: 12px; }
 .formular input:not([type="checkbox"]), .formular select {

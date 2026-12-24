@@ -11,22 +11,22 @@ const nahrani = (() => {
   const zprava = (text, jeChyba) => ukazZpravu("zprava-nahrani", text, jeChyba);
   const kratkyCas = (cas) => (cas ? cas.slice(0, 5) : null);
   const klic = (s) => JSON.stringify(
-    [s.user_id, s.datum, kratkyCas(s.od), kratkyCas(s.do), s.ordinace, s.poznamka]
+    [s.jmeno, s.datum, kratkyCas(s.od), kratkyCas(s.do), s.ordinace, s.poznamka]
   );
   const nazevMesice = (iso) => ceskeDatum(iso, { month: "long", year: "numeric" });
 
   const nazevRozpisu = (r) => `${nazevMesice(r.mesic)}, ${SKUPINY[r.skupina]}`;
 
   function smenyKUlozeni() {
-    return rozpis.zapisy.filter((z) => vybrane[z.jmeno]).map((z) => ({
-      user_id: vybrane[z.jmeno], datum: z.datum, od: z.od, do: z.do,
+    return rozpis.zapisy.map((z) => ({
+      user_id: vybrane[z.jmeno] || null, jmeno: z.jmeno, datum: z.datum, od: z.od, do: z.do,
       ordinace: z.ordinace, poznamka: z.poznamka,
     }));
   }
 
   function popis(smena) {
     const ucet = ucty.find((u) => u.user_id === smena.user_id);
-    const jmeno = Object.keys(vybrane).find((j) => vybrane[j] === smena.user_id) || ucet?.jmeno || ucet?.email;
+    const jmeno = smena.jmeno || ucet?.email;
     return [ceskeDatum(smena.datum, { weekday: "short", day: "numeric", month: "numeric" }), jmeno,
       smena.ordinace, casSmeny(smena), smena.poznamka].filter(Boolean).join(", ");
   }
@@ -48,12 +48,15 @@ const nahrani = (() => {
     naplnSeznam("pribude", "Přibude", pribude.map(popis));
     naplnSeznam("zmizi", "Zmizí", zmizi.map(popis));
 
+    // Změna účtu u jména není vidět v seznamech, ale uložit ji jde také.
+    const klicUctu = (s) => `${s.user_id || ""}|${klic(s)}`;
+    const uctyPuvodni = new Set(puvodni.map(klicUctu));
+    const beze = !pribude.length && !zmizi.length && nove.every((s) => uctyPuvodni.has(klicUctu(s)));
     const pouzite = Object.values(vybrane).filter(Boolean);
     const dvakrat = new Set(pouzite).size !== pouzite.length;
-    prvek("ulozit-smeny").disabled = !nove.length || dvakrat || (!pribude.length && !zmizi.length);
+    prvek("ulozit-smeny").disabled = dvakrat || beze;
     if (dvakrat) zprava("Jeden účet je přiřazený ke dvěma jménům. Opravte to prosím.", true);
-    else if (!nove.length) zprava("Přiřaďte aspoň jedno jméno k účtu.");
-    else if (!pribude.length && !zmizi.length) zprava("Na webu už je všechno stejné jako v Excelu.");
+    else if (beze) zprava("Na webu už je všechno stejné jako v Excelu.");
     else zprava("");
   }
 
@@ -61,7 +64,7 @@ const nahrani = (() => {
     const zapisy = rozpis.zapisy.filter((z) => z.jmeno === jmeno);
     const vyber = document.createElement("select");
     vyber.setAttribute("aria-label", `Účet pro ${jmeno}`);
-    vyber.add(new Option("Bez účtu, neukládat", ""));
+    vyber.add(new Option("Bez účtu", ""));
     for (const ucet of ucty) vyber.add(new Option(ucet.email, ucet.user_id));
     vyber.value = vybrane[jmeno];
     vyber.addEventListener("change", () => {
@@ -157,7 +160,7 @@ const nahrani = (() => {
     }
     vymaz();
     zprava(`Uloženo: ${nazevRozpisu(ulozeny)}, počet záznamů: ${data}.`);
-    await nactiRozpis();
+    await Promise.all([nactiRozpis(), prehled.nacti()]);
   }
 
   function vymaz() {

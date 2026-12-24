@@ -284,13 +284,13 @@ async function nactiSpravu() {
   const { data } = await klient.from("spravci").select("user_id");
   if (!data?.length || prvek("rozhrani").hidden) return;
   for (const seznam of seznamy) prvek(`zalozka-${seznam.id}`).hidden = false;
-  prvek("zalozka-nahrani").hidden = false;
-  await Promise.all(seznamy.map((seznam) => seznam.nacti()));
+  prvek("zalozka-prehled").hidden = prvek("zalozka-nahrani").hidden = false;
+  await Promise.all([prehled.nacti(), ...seznamy.map((seznam) => seznam.nacti())]);
 }
 
 // ---------- Přihlášení a záložky ----------
 
-const ZALOZKY = ["rozpis", "pacienti", "terminy", "nahrani"];
+const ZALOZKY = ["rozpis", "prehled", "pacienti", "terminy", "nahrani"];
 
 function otevriZalozku(nazev) {
   for (const jmeno of ZALOZKY) {
@@ -302,8 +302,9 @@ function otevriZalozku(nazev) {
 function ukazPrihlaseni() {
   smeny = [];
   for (const seznam of seznamy) seznam.vymaz();
+  prehled.vymaz();
   nahrani.vymaz();
-  prvek("zalozka-nahrani").hidden = true;
+  prvek("zalozka-prehled").hidden = prvek("zalozka-nahrani").hidden = true;
   prvek("rozhrani").hidden = true;
   prvek("smeny").replaceChildren();
   prvek("mesic").replaceChildren();

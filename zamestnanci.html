@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Pro zaměstnance | Poliklinika Lipový dvůr</title>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
@@ -39,6 +39,7 @@
 
       <div class="zalozky" role="tablist" aria-label="Části rozhraní">
         <button id="zalozka-rozpis" type="button" role="tab" aria-controls="rozpis" aria-selected="true">Můj rozpis</button>
+        <button id="zalozka-prehled" type="button" role="tab" aria-controls="prehled" aria-selected="false" hidden>Přehled</button>
         <button id="zalozka-pacienti" type="button" role="tab" aria-controls="pacienti" aria-selected="false" hidden>Noví pacienti <span id="pocet-pacienti" class="pocet" hidden></span></button>
         <button id="zalozka-terminy" type="button" role="tab" aria-controls="terminy" aria-selected="false" hidden>Termíny <span id="pocet-terminy" class="pocet" hidden></span></button>
         <button id="zalozka-nahrani" type="button" role="tab" aria-controls="nahrani" aria-selected="false" hidden>Směny</button>
@@ -60,6 +61,27 @@
         </div>
         <p id="zprava-rozpis" role="status"></p>
         <button id="export-rozpis" class="tlacitko" type="button" hidden>Stáhnout tento měsíc pro Excel</button>
+      </section>
+
+      <section id="prehled" role="tabpanel" aria-labelledby="zalozka-prehled" hidden>
+        <div class="ovladani">
+          <button id="prehled-zpet" class="tlacitko druhotne" type="button" aria-label="Předchozí měsíc">‹</button>
+          <strong id="prehled-mesic"></strong>
+          <button id="prehled-dal" class="tlacitko druhotne" type="button" aria-label="Další měsíc">›</button>
+        </div>
+        <div id="prehled-filtry" class="ovladani" hidden>
+          <select id="filtr-budova" aria-label="Budova"></select>
+          <select id="filtr-obor" aria-label="Obor"></select>
+          <select id="filtr-skupina" aria-label="Lékaři nebo sestry"></select>
+        </div>
+        <p id="zprava-prehled" role="status"></p>
+        <div class="tabulka-obal">
+          <table id="prehled-tabulka" class="prehled" hidden>
+            <thead><tr id="prehled-hlavicka"></tr></thead>
+            <tbody id="prehled-radky"></tbody>
+          </table>
+        </div>
+        <button id="export-prehled" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
       </section>
 
       <section id="pacienti" role="tabpanel" aria-labelledby="zalozka-pacienti" hidden>
@@ -122,8 +144,9 @@
     integrity="sha384-bxcNocVyd53tIGbbYK6eQ/7YKvsW6+L69qRFs2GseZKZiBPf7vi+pH9dNO5nPOBX"
     crossorigin="anonymous"></script>
   <script src="config.js"></script>
-  <script src="excel.js?v=7"></script>
-  <script src="app.js?v=7"></script>
-  <script src="nahrani.js?v=7"></script>
+  <script src="excel.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+  <script src="prehled.js?v=8"></script>
+  <script src="nahrani.js?v=8"></script>
 </body>
 </html>
