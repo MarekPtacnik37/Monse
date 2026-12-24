@@ -215,7 +215,8 @@ button.ceka:hover { border-style: solid; }
 button.obsazeny:hover { background: var(--modra-tmava); }
 .kalendar .zavreno { background: #f5f7fb; color: var(--tlumena); text-align: center; white-space: normal; }
 .legenda { display: flex; flex-wrap: wrap; gap: 8px; }
-.legenda .termin { padding-inline: 12px; }
+.legenda { font-size: .9rem; }
+.legenda .termin { min-height: 0; padding: 1px 9px; font-size: inherit; font-weight: 500; }
 .legenda .volny { border-color: var(--cara); }
 .kalendar-dny { display: none; }
 

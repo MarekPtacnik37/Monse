@@ -33,7 +33,7 @@ const kalendar = (() => {
       volno.className = "termin volny";
       return volno;
     }
-    const nove = novyPrvek(z.id ? "button" : "span", z.id ? z.prijmeni : "obsazeno");
+    const nove = novyPrvek(z.id ? "button" : "span", z.id ? z.prijmeni : z.stav === "nova" ? "čeká" : "obsazeno");
     nove.className = `termin ${z.stav === "nova" ? "ceka" : "obsazeny"}`;
     if (z.id) {
       nove.type = "button";
@@ -102,7 +102,11 @@ const kalendar = (() => {
     vyberDen(Number(prvek("kalendar-tabulka").dataset.den || 0));
 
     const ceka = zabrane.filter((z) => z.stav === "nova").length;
-    zprava(ceka ? `Na schválení v tomto týdnu čeká: ${ceka}.` : "");
+    const bezPrava = zabrane.some((z) => !z.id);
+    zprava([
+      ceka ? `Na schválení v tomto týdnu čeká: ${ceka}.` : "",
+      bezPrava ? "Tento účet nemá právo na pacienty, proto jména nevidí a termíny neschvaluje." : "",
+    ].join(" ").trim());
   }
 
   async function nacti() {
