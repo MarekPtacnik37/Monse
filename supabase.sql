@@ -323,3 +323,104 @@ begin
     order by s.datum, s.od nulls last, s.id;
 end;
 $$;
+
+-- Kalendář vyšetření: půlhodinové termíny 8:00–16:00 v pracovní dny.
+-- Ordinuje se od pondělí do pátku kromě českých svátků (Velikonoce počítá Gaussův algoritmus).
+create function public.ordinuje_se(p_den date) returns boolean
+language plpgsql immutable set search_path = ''
+as $$
+declare
+  r int := extract(year from p_den);
+  a int := r % 19;
+  b int := r / 100;
+  c int := r % 100;
+  h int := (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30;
+  l int := (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7;
+  n int := h + l - 7 * ((a + 11 * h + 22 * l) / 451) + 114;
+  nedele date := make_date(r, n / 31, n % 31 + 1);
+begin
+  return extract(isodow from p_den) < 6
+    and (extract(month from p_den) * 100 + extract(day from p_den))::int
+      <> all (array[101, 501, 508, 705, 706, 928, 1028, 1117, 1224, 1225, 1226])
+    and p_den not in (nedele - 2, nedele + 1);
+end;
+$$;
+
+create function public.je_termin(p_cas time) returns boolean
+language sql immutable set search_path = ''
+as $$
+  select p_cas >= '08:00' and p_cas < '16:00'
+    and extract(epoch from p_cas)::int % 1800 = 0;
+$$;
+
+alter table public.zadosti add column cas time;
+alter table public.zadosti add column vysetreni text check (vysetreni in (
+  'Preventivní prohlídka', 'Akutní potíže', 'Očkování',
+  'Vyšetření trávicího ústrojí', 'Prohlídka pro zaměstnavatele'));
+-- Část dne nahradil přesný čas, u starších žádostí se dopočítá.
+update public.zadosti set cas = coalesce(termin_cas, case cast_dne when 'dopoledne' then '09:00' else '13:00' end::time)
+  where cas is null;
+alter table public.zadosti alter column cas set not null;
+alter table public.zadosti alter column cast_dne drop not null;
+alter table public.zadosti add constraint zadosti_prani_v_kalendari
+  check (public.ordinuje_se(den) and public.je_termin(cas));
+alter table public.zadosti add constraint zadosti_termin_v_kalendari
+  check (stav <> 'potvrzena' or (public.ordinuje_se(termin_den) and public.je_termin(termin_cas)));
+
+revoke insert (cast_dne) on public.zadosti from anon, authenticated;
+grant insert (cas, vysetreni) on public.zadosti to anon, authenticated;
+alter policy "verejnost smi jen odeslat zadost" on public.zadosti
+  with check (smyslene_udaje and vysetreni is not null and den > current_date and den <= current_date + 61);
+
+-- Jeden čas v ordinaci drží nejvýš jeden pacient, i když žádost teprve čeká na schválení.
+drop index public.zadosti_obsazeny_termin;
+create unique index zadosti_obsazeny_termin on public.zadosti
+  (ordinace, (coalesce(termin_den, den)), (coalesce(termin_cas, cas))) where stav <> 'odmitnuta';
+
+-- Volné časy pro formulář. Neprozradí nic o tom, kdo má zbylé časy obsazené.
+create function public.volne_terminy(p_ordinace text, p_den date) returns setof time
+language sql stable security definer set search_path = ''
+as $$
+  select c.cas from (
+    select ('08:00'::time + i * interval '30 minutes')::time as cas from generate_series(0, 15) i
+  ) c
+  where p_den > current_date and p_den <= current_date + 61 and public.ordinuje_se(p_den)
+    and not exists (
+      select 1 from public.zadosti z
+      where z.stav <> 'odmitnuta' and z.ordinace = p_ordinace
+        and coalesce(z.termin_den, z.den) = p_den and coalesce(z.termin_cas, z.cas) = c.cas)
+  order by c.cas;
+$$;
+
+-- Týden v kalendáři pro zaměstnance. Kdo nemá právo na pacienty, uvidí jen, že je čas obsazený.
+create function public.kalendar(p_od date)
+returns table (id bigint, ordinace text, den date, cas time, stav text,
+  jmeno text, prijmeni text, vysetreni text, telefon text, email text)
+language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  prava record;
+begin
+  select * into prava from public.moje_prava();
+  if not prava.vidi_rozpis then
+    raise exception 'Jen pro zamestnance' using errcode = '42501';
+  end if;
+  return query select
+      case when prava.vidi_pacienty then z.id end,
+      z.ordinace, coalesce(z.termin_den, z.den), coalesce(z.termin_cas, z.cas), z.stav,
+      case when prava.vidi_pacienty then z.jmeno end,
+      case when prava.vidi_pacienty then z.prijmeni end,
+      case when prava.vidi_pacienty then z.vysetreni end,
+      case when prava.vidi_pacienty then z.telefon end,
+      case when prava.vidi_pacienty then z.email end
+    from public.zadosti z
+    where z.stav <> 'odmitnuta'
+      and coalesce(z.termin_den, z.den) between p_od and p_od + 6;
+end;
+$$;
+
+revoke all on function public.ordinuje_se(date), public.je_termin(time),
+  public.volne_terminy(text, date), public.kalendar(date) from public, anon, authenticated;
+grant execute on function public.ordinuje_se(date), public.je_termin(time),
+  public.volne_terminy(text, date) to anon, authenticated;
+grant execute on function public.kalendar(date) to authenticated;

@@ -67,7 +67,7 @@ function otevriZalozku(id) {
 }
 
 function ukazPrihlaseni() {
-  prvek("rozhrani").hidden = prvek("ucet").hidden = prvek("odkaz-pacienti").hidden = true;
+  prvek("rozhrani").hidden = prvek("ucet").hidden = prvek("odkaz-kalendar").hidden = prvek("odkaz-pacienti").hidden = true;
   prvek("uzivatel").textContent = "";
   for (const s of sekce) {
     s.vymaz();
@@ -87,6 +87,7 @@ async function ukazRozhrani(uzivatel) {
     ukazZpravu("zprava", "Oprávnění se nepodařilo načíst. Zkuste stránku obnovit.", true);
     return;
   }
+  prvek("odkaz-kalendar").hidden = !data.vidi_rozpis;
   prvek("odkaz-pacienti").hidden = !data.vidi_pacienty;
   const dostupne = sekce.filter((s) => !s.pravo || data[s.pravo]);
   if (!dostupne.length) {

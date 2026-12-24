@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kalendář | Monse (ukázka)</title>
+  <link rel="icon" href="ikona.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="ikona.png">
+  <meta name="apple-mobile-web-app-title" content="Monse ukázka">
+  <link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+  <p class="upozorneni">Neoficiální ukázka se smyšlenými údaji. Skutečný web Monse je <a href="https://www.monse.cz/">monse.cz</a>.</p>
+
+  <header class="hlavicka">
+    <div class="obal hlavicka-obsah">
+      <a class="logo" href="index.html">
+        <svg viewBox="4 1 24 30" aria-hidden="true"><path d="M9.6 7.4C12 5 23.6 5.2 23.6 10.2C23.6 14.8 8.8 13.4 8.8 18.2C8.8 22.6 21.6 20.6 21.6 24.6C21.6 26 20.4 26.8 19 26.8" stroke="#2355e0" stroke-width="2.8"/><path d="M16 2.2v27.6" stroke="#fff" stroke-width="5.2" stroke-linecap="butt"/><path d="M16 2.2v27.6" stroke="#10204a" stroke-width="2.4"/><path d="M9.6 7.4C12 5 19 4.9 22 7.3M11.5 21C14 22.1 18 22 20.4 23" stroke="#fff" stroke-width="5.4" stroke-linecap="butt"/><path d="M9.6 7.4C12 5 23.6 5.2 23.6 10.2C23.6 14.8 8.8 13.4 8.8 18.2C8.8 22.6 21.6 20.6 21.6 24.6C21.6 26 20.4 26.8 19 26.8" stroke="#2355e0" stroke-width="2.8" pathLength="100" stroke-dasharray="37 24 100"/><circle cx="8.8" cy="8" r="2.5" fill="#2355e0" stroke="none"/></svg>
+        Monse <small>ukázka</small>
+      </a>
+      <nav class="menu" aria-label="Oddíly pro zaměstnance">
+        <a href="zamestnanci.html">Rozpis směn</a>
+        <a id="odkaz-kalendar" href="kalendar.html" aria-current="page" hidden>Kalendář</a>
+        <a id="odkaz-pacienti" href="pacienti.html" hidden>Pacienti</a>
+        <a href="index.html">Zpět na web</a>
+      </nav>
+      <div id="ucet" class="ucet" hidden>
+        <span id="uzivatel"></span>
+        <button id="odhlasit" class="tlacitko druhotne" type="button">Odhlásit se</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="obal">
+    <h1>Kalendář vyšetření</h1>
+    <noscript><p class="chyba">Pro přihlášení zapněte v prohlížeči JavaScript.</p></noscript>
+    <p id="zprava" role="status"></p>
+
+    <form id="prihlaseni" class="karta formular" method="post" hidden>
+      <h2>Přihlášení</h2>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="heslo">Heslo</label>
+      <input id="heslo" type="password" autocomplete="current-password" required>
+      <button id="prihlasit" class="tlacitko" type="submit">Přihlásit se</button>
+    </form>
+
+    <div id="rozhrani" hidden>
+      <!-- Oddíl má jen jednu část, lišta záložek proto není vidět. -->
+      <div hidden><button id="zalozka-kalendar" type="button"></button></div>
+      <section id="kalendar" class="kalendar" aria-label="Kalendář" hidden>
+        <div class="ovladani">
+          <button id="tyden-zpet" class="tlacitko druhotne" type="button" aria-label="Předchozí týden">‹</button>
+          <strong id="tyden"></strong>
+          <button id="tyden-dal" class="tlacitko druhotne" type="button" aria-label="Další týden">›</button>
+          <button id="tyden-dnes" class="tlacitko druhotne" type="button">Dnes</button>
+          <select id="kalendar-ordinace" aria-label="Ordinace">
+            <option value="">Všechny ordinace</option>
+            <option>Ordinace A</option>
+            <option>Ordinace B</option>
+            <option>Ordinace C</option>
+          </select>
+        </div>
+        <div id="kalendar-dny" class="kalendar-dny" role="group" aria-label="Den"></div>
+        <p class="legenda"><span class="termin volny">volno</span> <span class="termin ceka">čeká na schválení</span> <span class="termin obsazeny">objednáno</span></p>
+        <p id="zprava-kalendar" role="status"></p>
+        <div class="tabulka-obal"><table id="kalendar-tabulka"></table></div>
+      </section>
+
+      <dialog id="detail" aria-labelledby="detail-jmeno">
+        <h2 id="detail-jmeno"></h2>
+        <dl id="detail-udaje"></dl>
+        <p id="zprava-detail" role="status"></p>
+        <div class="akce">
+          <button id="detail-schvalit" class="tlacitko" type="button">Schválit termín</button>
+          <button id="detail-zrusit" class="tlacitko druhotne" type="button"></button>
+          <button id="detail-zavrit" class="tlacitko druhotne" type="button">Zavřít</button>
+        </div>
+      </dialog>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+    integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"
+    crossorigin="anonymous"></script>
+  <script src="config.js?v=12"></script>
+  <script src="app.js?v=12"></script>
+  <script src="svatky.js?v=12"></script>
+  <script src="kalendar.js?v=12"></script>
+</body>
+</html>

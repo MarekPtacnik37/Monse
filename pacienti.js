@@ -110,10 +110,8 @@ function tlacitko(text, druhotne, typ = "button") {
   return nove;
 }
 
-function pole(nazev, typ, hodnota) {
+function pole(nazev, vstup, hodnota) {
   const popisek = novyPrvek("label", nazev);
-  const vstup = document.createElement("input");
-  vstup.type = typ;
   vstup.value = hodnota;
   vstup.required = true;
   popisek.append(vstup);
@@ -126,16 +124,17 @@ const terminy = vytvorSeznam({
   stavy: { nova: "Nová žádost", potvrzena: "Potvrzený termín", odmitnuta: "Odmítnutá žádost" },
   sloupce: {
     id: "Číslo", vytvoreno: "Odesláno", stav: "Stav", jmeno: "Jméno", prijmeni: "Příjmení",
-    email: "E-mail", telefon: "Telefon", ordinace: "Ordinace", den: "Přání: den",
-    cast_dne: "Přání: část dne", termin_den: "Termín: den", termin_cas: "Termín: čas",
+    email: "E-mail", telefon: "Telefon", ordinace: "Ordinace", vysetreni: "Vyšetření",
+    den: "Přání: den", cas: "Přání: čas", termin_den: "Termín: den", termin_cas: "Termín: čas",
   },
   prazdno: { nova: "Žádná nová žádost o termín.", vse: "Žádná žádost." },
   udaje: (z) => [
-    ["Ordinace", z.ordinace], ["Přání", `${ceskeDatum(z.den)}, ${z.cast_dne}`],
+    ["Vyšetření", z.vysetreni || "neuvedeno"], ["Ordinace", z.ordinace],
+    ["Přání", `${ceskeDatum(z.den)} v ${z.cas.slice(0, 5)}`],
     ...(z.stav === "potvrzena" ? [["Termín", `${ceskeDatum(z.termin_den)} v ${z.termin_cas.slice(0, 5)}`]] : []),
     ["Telefon", z.telefon], ["E-mail", z.email],
   ],
-  proExport: (z) => ({ termin_cas: z.termin_cas?.slice(0, 5) }),
+  proExport: (z) => ({ cas: z.cas.slice(0, 5), termin_cas: z.termin_cas?.slice(0, 5) }),
   ovladani(zadost, uloz) {
     if (zadost.stav !== "nova") {
       const zpet = tlacitko("Vrátit mezi nové", true);
@@ -146,8 +145,15 @@ const terminy = vytvorSeznam({
       return zpet;
     }
     const formular = document.createElement("form");
-    const [popisekDne, den] = pole("Den", "date", zadost.den);
-    const [popisekCasu, cas] = pole("Čas", "time", zadost.cast_dne === "dopoledne" ? "09:00" : "13:00");
+    const vyberDne = document.createElement("input");
+    vyberDne.type = "date";
+    const vyberCasu = document.createElement("select");
+    for (const c of TERMINY) vyberCasu.add(new Option(c, c));
+    const [popisekDne, den] = pole("Den", vyberDne, zadost.den);
+    const [popisekCasu, cas] = pole("Čas", vyberCasu, zadost.cas.slice(0, 5));
+    const zkontrolujDen = () => den.setCustomValidity(
+      den.value && !ordinujeSe(new Date(`${den.value}T00:00:00`)) ? "O víkendech a svátcích se neordinuje." : "");
+    den.addEventListener("input", zkontrolujDen);
     const potvrdit = tlacitko("Potvrdit", false, "submit");
     const odmitnout = tlacitko("Odmítnout", true);
     const zamkni = () => { potvrdit.disabled = odmitnout.disabled = true; };

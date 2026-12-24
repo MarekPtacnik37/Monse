@@ -195,3 +195,46 @@ input[type="checkbox"] { accent-color: var(--modra); width: 18px; height: 18px; 
 #nahled details { margin-block: 14px; }
 #nahled summary { color: var(--inkoust); font-weight: 600; cursor: pointer; }
 #nahrani input[type="file"] { max-width: 100%; font: inherit; }
+
+/* ---------- Kalendář ---------- */
+
+.kalendar table { table-layout: fixed; font-size: .92rem; }
+.kalendar th, .kalendar td { padding: 3px; border-right: 1px solid var(--cara); }
+.kalendar tr > :last-child { border-right: 0; }
+.kalendar thead th { padding-top: 10px; text-align: center; }
+.kalendar th:first-child { width: 62px; text-align: center; }
+.kalendar .terminy { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.kalendar .terminy > small { color: var(--tlumena); font-weight: 500; }
+.termin { display: block; min-height: 34px; padding: 6px 5px; border: 1.5px solid transparent; border-radius: 7px; overflow: hidden; font: 600 .88rem/1.35 Figtree, "Segoe UI", sans-serif; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.termin small { display: block; overflow: hidden; font-weight: 400; text-overflow: ellipsis; }
+.volny { color: var(--tlumena); font-weight: 400; }
+.ceka { border: 1.5px dashed var(--modra); background: var(--svetla); color: var(--modra-tmava); }
+.obsazeny { background: var(--modra); color: #fff; }
+button.termin { width: 100%; cursor: pointer; }
+button.ceka:hover { border-style: solid; }
+button.obsazeny:hover { background: var(--modra-tmava); }
+.kalendar .zavreno { background: #f5f7fb; color: var(--tlumena); text-align: center; white-space: normal; }
+.legenda { display: flex; flex-wrap: wrap; gap: 8px; }
+.legenda .termin { padding-inline: 12px; }
+.legenda .volny { border-color: var(--cara); }
+.kalendar-dny { display: none; }
+
+/* Na mobilu se ukáže jen jeden den a přepíná se tlačítky. */
+@media (max-width: 760px) {
+  .kalendar-dny { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 14px; }
+  .kalendar-dny button { padding: 9px 2px; border: 1.5px solid #b9c8ea; border-radius: 10px; background: #fff; color: var(--text); white-space: nowrap; letter-spacing: -.02em; font: 550 .8rem/1.25 Figtree, "Segoe UI", sans-serif; cursor: pointer; }
+  .kalendar-dny [aria-pressed="true"] { border-color: var(--modra); background: var(--modra); color: #fff; }
+  .kalendar [data-den="0"] :is(th, td)[data-den]:not([data-den="0"]),
+  .kalendar [data-den="1"] :is(th, td)[data-den]:not([data-den="1"]),
+  .kalendar [data-den="2"] :is(th, td)[data-den]:not([data-den="2"]),
+  .kalendar [data-den="3"] :is(th, td)[data-den]:not([data-den="3"]),
+  .kalendar [data-den="4"] :is(th, td)[data-den]:not([data-den="4"]) { display: none; }
+  .kalendar .termin { min-height: 42px; padding-top: 10px; }
+}
+
+dialog { width: min(460px, 100% - 32px); padding: 26px; border: 0; border-radius: 20px; color: inherit; box-shadow: 0 24px 70px -20px rgb(16 32 74 / .5); }
+dialog::backdrop { background: rgb(16 32 74 / .45); }
+dialog h2 { overflow-wrap: anywhere; }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 0 20px; }
+dialog dt { color: var(--tlumena); }
+dialog dd { margin: 0; color: var(--inkoust); font-weight: 550; overflow-wrap: anywhere; }

@@ -8,7 +8,7 @@
   <link rel="icon" href="ikona.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="ikona.png">
   <meta name="apple-mobile-web-app-title" content="Monse ukázka">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <p class="upozorneni">Neoficiální ukázka se smyšlenými údaji. Skutečný web Monse je <a href="https://www.monse.cz/">monse.cz</a>.</p>
@@ -36,7 +36,7 @@
     <p class="varovani"><strong>Zkušební formulář.</strong> Nevyplňujte skutečné osobní ani zdravotní údaje. Nikdo vás nebude kontaktovat a k lékaři se tím neobjednáte. E-mail musí končit na @example.com.</p>
     <noscript><p class="chyba">Pro odeslání zapněte v prohlížeči JavaScript.</p></noscript>
 
-    <form data-tabulka="zadosti" data-uspech="Hotovo, zkušební žádost o termín je uložená." class="karta formular" method="post">
+    <form data-tabulka="zadosti" data-uspech="Hotovo, zkušební žádost o termín je uložená. Termín platí, až ho ordinace schválí." class="karta formular" method="post">
       <button id="vyplnit" class="tlacitko druhotne" type="button">Vyplnit smyšlenými údaji</button>
 
       <label for="jmeno">Jméno</label>
@@ -56,14 +56,20 @@
         <option>Ordinace B</option>
         <option>Ordinace C</option>
       </select>
+      <label for="vysetreni">Vyšetření</label>
+      <select id="vysetreni" name="vysetreni" data-vzor="Preventivní prohlídka" required>
+        <option value="">Vyberte…</option>
+        <option>Preventivní prohlídka</option>
+        <option>Akutní potíže</option>
+        <option>Očkování</option>
+        <option>Vyšetření trávicího ústrojí</option>
+        <option>Prohlídka pro zaměstnavatele</option>
+      </select>
       <label for="den">Den (pondělí až pátek)</label>
       <input id="den" name="den" type="date" autocomplete="off" required>
-      <label for="cast_dne">Část dne</label>
-      <select id="cast_dne" name="cast_dne" data-vzor="dopoledne" required>
-        <option value="">Vyberte…</option>
-        <option value="dopoledne">Dopoledne</option>
-        <option value="odpoledne">Odpoledne</option>
-      </select>
+      <label for="cas">Volný čas</label>
+      <select id="cas" name="cas" required></select>
+      <p id="cas-napoveda" class="poznamka">Vyberte nejdřív ordinaci a den.</p>
       <label class="souhlas"><input id="smyslene_udaje" type="checkbox" required> Potvrzuji, že všechny údaje jsou smyšlené.</label>
 
       <button id="odeslat" class="tlacitko" type="submit">Odeslat žádost</button>
@@ -71,7 +77,8 @@
     <p id="zprava" role="status"></p>
   </main>
 
-  <script src="config.js"></script>
-  <script src="formular.js"></script>
+  <script src="config.js?v=12"></script>
+  <script src="svatky.js?v=12"></script>
+  <script src="formular.js?v=12"></script>
 </body>
 </html>

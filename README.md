@@ -9,6 +9,7 @@ vidí svůj rozpis směn. Všechny názvy, texty a údaje jsou vymyšlené.
 | --- | --- |
 | `index.html` | Úvodní stránka pro veřejnost |
 | `zamestnanci.html` | Oddíl Rozpis směn |
+| `kalendar.html` | Oddíl Kalendář vyšetření |
 | `pacienti.html` | Oddíl Pacienti |
 | `registrace.html` | Zkušební registrace pacienta |
 | `objednani.html` | Zkušební žádost o termín |
@@ -16,6 +17,8 @@ vidí svůj rozpis směn. Všechny názvy, texty a údaje jsou vymyšlené.
 | `excel.js` | Čtení rozpisu z Excelu (.xlsx) |
 | `prehled.js` | Přehled směn všech zaměstnanců |
 | `nahrani.js` | Náhled a uložení směn z Excelu |
+| `kalendar.js` | Týdenní kalendář a schválení termínu |
+| `svatky.js` | Svátky, víkendy a časy termínů (společné) |
 | `uvod.js` | Karta s dnešními ordinačními hodinami |
 | `fonty/` | Písma Bricolage Grotesque a Figtree (licence OFL) |
 | `ikona.svg`, `ikona.png` | Ikona webu, vlastní kresba |
@@ -37,6 +40,12 @@ GitHub: **Settings > Pages > Deploy from a branch > main, / (root)**
 - **Můj rozpis**: vlastní směny po měsících.
 - **Celý rozpis**: všichni, filtr podle budovy, oboru a skupiny. Vidí každý zaměstnanec.
 - **Nahrát z Excelu**: jen kdo má právo `nahrava_smeny`.
+
+**Kalendář**
+
+- Týden po půlhodinách 8:00–16:00, bez víkendů a svátků. Vidí ho každý zaměstnanec.
+- Jména a vyšetření vidí a termíny schvaluje jen kdo má právo `vidi_pacienty`, ostatní vidí „obsazeno“.
+- Pacient si ve formuláři vybírá jen z volných časů. Čas je zabraný už odesláním žádosti.
 
 **Pacienti** (jen kdo má právo `vidi_pacienty`)
 
