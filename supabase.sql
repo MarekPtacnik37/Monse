@@ -88,7 +88,7 @@ create policy "registrace cte jen spravce"
   using (exists (select 1 from public.spravci s where s.user_id = (select auth.uid())));
 
 -- Přidání správce:
--- insert into public.spravci (user_id) values ('ID-UZIVATELE');
+-- insert into public.spravci (user_id, nahrava_smeny, vidi_pacienty) values ('ID-UZIVATELE', true, false);
 
 -- Stav registrace: mění ho jen správce.
 alter table public.registrace
@@ -262,3 +262,64 @@ revoke all on function public.nahraj_smeny(date, text, jsonb, jsonb) from public
 grant execute on function public.seznam_uctu() to authenticated;
 grant execute on function public.smeny_mesice(date, text) to authenticated;
 grant execute on function public.nahraj_smeny(date, text, jsonb, jsonb) to authenticated;
+
+-- Zvlášť právo nahrávat směny a zvlášť právo na pacienty.
+alter table public.spravci add column nahrava_smeny boolean not null default false;
+alter table public.spravci add column vidi_pacienty boolean not null default false;
+
+-- Celý rozpis vidí každý zaměstnanec: má účet přiřazený ke jménu v Excelu, nebo je správce.
+create function public.moje_prava()
+returns table (vidi_rozpis boolean, nahrava_smeny boolean, vidi_pacienty boolean)
+language sql stable security definer set search_path = ''
+as $$
+  select
+    exists (select 1 from public.spravci s where s.user_id = (select auth.uid()))
+      or exists (select 1 from public.zamestnanci z where z.user_id = (select auth.uid())),
+    exists (select 1 from public.spravci s where s.user_id = (select auth.uid()) and s.nahrava_smeny),
+    exists (select 1 from public.spravci s where s.user_id = (select auth.uid()) and s.vidi_pacienty);
+$$;
+revoke all on function public.moje_prava() from public, anon;
+grant execute on function public.moje_prava() to authenticated;
+
+alter policy "registrace cte jen spravce" on public.registrace
+  using (exists (select 1 from public.spravci s where s.user_id = (select auth.uid()) and s.vidi_pacienty));
+alter policy "stav meni jen spravce" on public.registrace
+  using (exists (select 1 from public.spravci s where s.user_id = (select auth.uid()) and s.vidi_pacienty))
+  with check (exists (select 1 from public.spravci s where s.user_id = (select auth.uid()) and s.vidi_pacienty));
+alter policy "zadosti cte jen spravce" on public.zadosti
+  using (exists (select 1 from public.spravci s where s.user_id = (select auth.uid()) and s.vidi_pacienty));
+alter policy "zadosti vyrizuje jen spravce" on public.zadosti
+  using (exists (select 1 from public.spravci s where s.user_id = (select auth.uid()) and s.vidi_pacienty))
+  with check (exists (select 1 from public.spravci s where s.user_id = (select auth.uid()) and s.vidi_pacienty));
+
+-- Funkce pro nahrávání (seznam_uctu, nahraj_smeny) teď pustí jen toho, kdo smí nahrávat.
+create or replace function public.over_spravce() returns void
+language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  if not (select p.nahrava_smeny from public.moje_prava() p) then
+    raise exception 'Jen pro nahravani smen' using errcode = '42501';
+  end if;
+end;
+$$;
+
+-- Bez skupiny: celý měsíc pro prohlížení. Se skupinou: podklad pro nahrání.
+create or replace function public.smeny_mesice(p_mesic date, p_skupina text default null)
+returns table (user_id uuid, jmeno text, skupina text, datum date, od time, "do" time, ordinace text, poznamka text)
+language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  if p_skupina is not null then
+    perform public.over_spravce();
+  elsif not (select p.vidi_rozpis from public.moje_prava() p) then
+    raise exception 'Jen pro zamestnance' using errcode = '42501';
+  end if;
+  return query select case when p_skupina is not null then s.user_id end,
+      s.jmeno, s.skupina, s.datum, s.od, s."do", s.ordinace, s.poznamka
+    from public.smeny s
+    where s.datum >= date_trunc('month', p_mesic)::date
+      and s.datum < (date_trunc('month', p_mesic) + interval '1 month')::date
+      and (p_skupina is null or s.skupina = p_skupina or s.skupina is null)
+    order by s.datum, s.od nulls last, s.id;
+end;
+$$;

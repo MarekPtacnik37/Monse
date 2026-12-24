@@ -4,21 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Pro zaměstnance | Poliklinika Lipový dvůr</title>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <title>Rozpis směn | Poliklinika Lipový dvůr</title>
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
 
-  <header class="hlavicka">
-    <div class="obal hlavicka-obsah">
-      <a class="logo" href="index.html">Poliklinika Lipový dvůr</a>
-      <nav aria-label="Hlavní menu"><a href="index.html">Zpět na web</a></nav>
+  <header>
+    <div class="obal horni">
+      <a class="logo" href="index.html">Lipový dvůr <small>pro zaměstnance</small></a>
+      <div id="ucet" class="rychle" hidden>
+        <span id="uzivatel"></span>
+        <button id="odhlasit" class="ovalne" type="button">odhlásit se</button>
+      </div>
     </div>
+    <nav class="menu" aria-label="Oddíly pro zaměstnance">
+      <div class="obal">
+        <a href="zamestnanci.html" aria-current="page">Rozpis směn</a>
+        <a id="odkaz-pacienti" href="pacienti.html" hidden>Pacienti</a>
+        <a href="index.html">Zpět na web</a>
+      </div>
+    </nav>
   </header>
 
   <main class="obal">
-    <h1>Pro zaměstnance</h1>
+    <h1>Rozpis směn</h1>
     <noscript><p class="chyba">Pro přihlášení zapněte v prohlížeči JavaScript.</p></noscript>
     <p id="zprava" role="status"></p>
 
@@ -32,20 +42,13 @@
     </form>
 
     <div id="rozhrani" hidden>
-      <div class="rozpis-hlavicka">
-        <p>Přihlášený uživatel: <strong id="uzivatel"></strong></p>
-        <button id="odhlasit" class="tlacitko druhotne" type="button">Odhlásit se</button>
+      <div class="zalozky" role="tablist" aria-label="Části oddílu">
+        <button id="zalozka-rozpis" type="button" role="tab" aria-controls="rozpis" aria-selected="false" hidden>Můj rozpis</button>
+        <button id="zalozka-prehled" type="button" role="tab" aria-controls="prehled" aria-selected="false" hidden>Celý rozpis</button>
+        <button id="zalozka-nahrani" type="button" role="tab" aria-controls="nahrani" aria-selected="false" hidden>Nahrát z Excelu</button>
       </div>
 
-      <div class="zalozky" role="tablist" aria-label="Části rozhraní">
-        <button id="zalozka-rozpis" type="button" role="tab" aria-controls="rozpis" aria-selected="true">Můj rozpis</button>
-        <button id="zalozka-prehled" type="button" role="tab" aria-controls="prehled" aria-selected="false" hidden>Přehled</button>
-        <button id="zalozka-pacienti" type="button" role="tab" aria-controls="pacienti" aria-selected="false" hidden>Noví pacienti <span id="pocet-pacienti" class="pocet" hidden></span></button>
-        <button id="zalozka-terminy" type="button" role="tab" aria-controls="terminy" aria-selected="false" hidden>Termíny <span id="pocet-terminy" class="pocet" hidden></span></button>
-        <button id="zalozka-nahrani" type="button" role="tab" aria-controls="nahrani" aria-selected="false" hidden>Směny</button>
-      </div>
-
-      <section id="rozpis" role="tabpanel" aria-labelledby="zalozka-rozpis">
+      <section id="rozpis" role="tabpanel" aria-labelledby="zalozka-rozpis" hidden>
         <div id="mesice" class="ovladani" hidden>
           <button id="mesic-zpet" class="tlacitko druhotne" type="button" aria-label="Předchozí měsíc">‹</button>
           <select id="mesic" aria-label="Měsíc"></select>
@@ -82,28 +85,6 @@
           </table>
         </div>
         <button id="export-prehled" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
-      </section>
-
-      <section id="pacienti" role="tabpanel" aria-labelledby="zalozka-pacienti" hidden>
-        <div class="ovladani">
-          <label for="filtr-pacienti">Zobrazit</label>
-          <select id="filtr-pacienti"></select>
-          <button id="obnovit-pacienti" class="tlacitko druhotne" type="button">Obnovit</button>
-        </div>
-        <p id="zprava-pacienti" role="status"></p>
-        <div id="seznam-pacienti" class="karty"></div>
-        <button id="export-pacienti" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
-      </section>
-
-      <section id="terminy" role="tabpanel" aria-labelledby="zalozka-terminy" hidden>
-        <div class="ovladani">
-          <label for="filtr-terminy">Zobrazit</label>
-          <select id="filtr-terminy"></select>
-          <button id="obnovit-terminy" class="tlacitko druhotne" type="button">Obnovit</button>
-        </div>
-        <p id="zprava-terminy" role="status"></p>
-        <div id="seznam-terminy" class="karty"></div>
-        <button id="export-terminy" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
       </section>
 
       <section id="nahrani" role="tabpanel" aria-labelledby="zalozka-nahrani" hidden>
@@ -143,10 +124,11 @@
   <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.4/umd/index.js"
     integrity="sha384-bxcNocVyd53tIGbbYK6eQ/7YKvsW6+L69qRFs2GseZKZiBPf7vi+pH9dNO5nPOBX"
     crossorigin="anonymous"></script>
-  <script src="config.js"></script>
-  <script src="excel.js?v=8"></script>
-  <script src="app.js?v=8"></script>
-  <script src="prehled.js?v=8"></script>
-  <script src="nahrani.js?v=8"></script>
+  <script src="config.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+  <script src="rozpis.js?v=9"></script>
+  <script src="prehled.js?v=9"></script>
+  <script src="excel.js?v=9"></script>
+  <script src="nahrani.js?v=9"></script>
 </body>
 </html>

@@ -5,64 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Poliklinika Lipový dvůr (ukázkový web)</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
 
-  <header class="hlavicka">
-    <div class="obal hlavicka-obsah">
-      <a class="logo" href="index.html">Poliklinika Lipový dvůr</a>
-      <nav aria-label="Hlavní menu">
-        <a href="#lekarka">Hlavní lékařka</a>
-        <a href="#ordinace">Ordinace</a>
-        <a href="#sluzby">Služby</a>
-        <a href="#hodiny">Ordinační hodiny</a>
-        <a href="#pacienti">Pro pacienty</a>
-        <a href="#kontakt">Kontakt</a>
-        <a href="registrace.html">On-line registrace</a>
-        <a class="tlacitko" href="zamestnanci.html">Pro zaměstnance</a>
-      </nav>
+  <header>
+    <div class="obal horni">
+      <a class="logo" href="index.html">Lipový dvůr <small>ukázková poliklinika</small></a>
+      <div class="rychle">
+        <a class="ovalne" href="registrace.html">on-line registrace</a>
+        <a class="ovalne" href="objednani.html">objednat se</a>
+      </div>
     </div>
+    <nav class="menu" aria-label="Hlavní menu">
+      <div class="obal">
+        <a href="index.html#ordinace">Ordinace</a>
+        <a href="index.html#sluzby">Služby</a>
+        <a href="index.html#hodiny">Ordinační hodiny</a>
+        <a href="index.html#lekarka">Náš tým</a>
+        <a href="index.html#pacienti">Pro pacienty</a>
+        <a href="zamestnanci.html">Pro zaměstnance</a>
+      </div>
+    </nav>
   </header>
 
   <main>
-    <section class="uvod">
-      <div class="obal">
-        <h1>Lékařská péče na jednom místě</h1>
-        <p>Praktičtí lékaři, gastroenterologie i pracovnělékařské služby pod jednou střechou.</p>
-        <a class="tlacitko" href="objednani.html">Objednat se</a>
-        <a class="tlacitko druhotne" href="#hodiny">Ordinační hodiny</a>
-      </div>
-    </section>
-
-    <section id="vyveska" class="obal">
-      <h2>Vývěska</h2>
-      <div class="karty">
-        <article class="karta">
-          <h3>Provoz o svátcích</h3>
-          <p>Mezi svátky ordinujeme v omezeném režimu. Do ordinace prosím nejdřív zavolejte.</p>
+    <div class="obal dvousloupec">
+      <section id="vyveska">
+        <h1>Vývěska ordinace</h1>
+        <article class="vyveska">
+          <h2>Provoz o svátcích</h2>
+          <p>Mezi svátky ordinujeme v omezeném režimu. Do ordinace prosím nejdřív napište.</p>
+          <p><a href="#hodiny">Ordinační hodiny</a></p>
         </article>
-        <article class="karta">
-          <h3>Bez objednání</h3>
+        <article class="vyveska">
+          <h2>Bez objednání</h2>
           <p>Neobjednané pacienty s akutními potížemi bereme první dvě hodiny provozu.</p>
         </article>
-      </div>
-    </section>
+      </section>
 
-    <section id="lekarka" class="obal">
-      <h2>Hlavní lékařka</h2>
-      <article class="karta lekarka">
-        <div class="monogram" aria-hidden="true">MP</div>
-        <div>
-          <h3>MUDr. Miguelka Ptáčníková</h3>
-          <p class="podtitul">Hlavní lékařka polikliniky, 16 atestací</p>
-          <p>Nejlepší doktorka na světě. Aspoň to o ní říká celý Lipový dvůr. Má šestnáct atestací a o sedmnácté prý už přemýšlí.</p>
-          <p>Na každého pacienta si udělá čas, všechno vysvětlí srozumitelně a dobrou náladu předepisuje bez receptu.</p>
-          <blockquote>„Nejdřív poslouchat, potom léčit. A úsměv třikrát denně, klidně i po jídle.“</blockquote>
-        </div>
-      </article>
-    </section>
+      <aside id="kontakt">
+        <h2>Rychlé kontakty</h2>
+        <address>
+          <p><strong>Praktický lékař, hlavní budova</strong><br>Smyšlená 1, Ukázkov<br>e-mail: ordinace-a@example.com</p>
+          <p><strong>Praktický lékař, pobočka</strong><br>Vymyšlená 2, Ukázkov<br>e-mail: ordinace-b@example.com</p>
+          <p><strong>Gastroenterologie</strong><br>Smyšlená 1, Ukázkov<br>e-mail: ordinace-c@example.com</p>
+        </address>
+      </aside>
+    </div>
 
     <section id="ordinace" class="obal">
       <h2>Ordinace</h2>
@@ -129,6 +120,20 @@
       </div>
     </section>
 
+    <section id="lekarka" class="obal">
+      <h2>Hlavní lékařka</h2>
+      <article class="karta lekarka">
+        <div class="monogram" aria-hidden="true">MP</div>
+        <div>
+          <h3>MUDr. Miguelka Ptáčníková</h3>
+          <p class="podtitul">Hlavní lékařka polikliniky, 16 atestací</p>
+          <p>Nejlepší doktorka na světě. Aspoň to o ní říká celý Lipový dvůr. Má šestnáct atestací a o sedmnácté prý už přemýšlí.</p>
+          <p>Na každého pacienta si udělá čas, všechno vysvětlí srozumitelně a dobrou náladu předepisuje bez receptu.</p>
+          <blockquote>„Nejdřív poslouchat, potom léčit. A úsměv třikrát denně, klidně i po jídle.“</blockquote>
+        </div>
+      </article>
+    </section>
+
     <section id="pacienti" class="obal">
       <h2>Pro pacienty</h2>
       <div class="karty">
@@ -147,15 +152,6 @@
           <p><a href="objednani.html">Požádat o termín</a></p>
         </article>
       </div>
-    </section>
-
-    <section id="kontakt" class="obal">
-      <h2>Kontakt</h2>
-      <address>
-        Poliklinika Lipový dvůr<br>
-        Smyšlená 1, Ukázkov<br>
-        E-mail: info@example.com
-      </address>
     </section>
   </main>
 

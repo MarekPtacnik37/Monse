@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pacienti | Poliklinika Lipový dvůr</title>
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+  <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
+
+  <header>
+    <div class="obal horni">
+      <a class="logo" href="index.html">Lipový dvůr <small>pro zaměstnance</small></a>
+      <div id="ucet" class="rychle" hidden>
+        <span id="uzivatel"></span>
+        <button id="odhlasit" class="ovalne" type="button">odhlásit se</button>
+      </div>
+    </div>
+    <nav class="menu" aria-label="Oddíly pro zaměstnance">
+      <div class="obal">
+        <a href="zamestnanci.html">Rozpis směn</a>
+        <a id="odkaz-pacienti" href="pacienti.html" aria-current="page">Pacienti</a>
+        <a href="index.html">Zpět na web</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="obal">
+    <h1>Pacienti</h1>
+    <noscript><p class="chyba">Pro přihlášení zapněte v prohlížeči JavaScript.</p></noscript>
+    <p id="zprava" role="status"></p>
+
+    <form id="prihlaseni" class="karta formular" method="post" hidden>
+      <h2>Přihlášení</h2>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="heslo">Heslo</label>
+      <input id="heslo" type="password" autocomplete="current-password" required>
+      <button id="prihlasit" class="tlacitko" type="submit">Přihlásit se</button>
+    </form>
+
+    <div id="rozhrani" hidden>
+      <div class="zalozky" role="tablist" aria-label="Části oddílu">
+        <button id="zalozka-pacienti" type="button" role="tab" aria-controls="pacienti" aria-selected="false" hidden>Registrace <span id="pocet-pacienti" class="pocet" hidden></span></button>
+        <button id="zalozka-terminy" type="button" role="tab" aria-controls="terminy" aria-selected="false" hidden>Žádosti o termín <span id="pocet-terminy" class="pocet" hidden></span></button>
+      </div>
+
+      <section id="pacienti" role="tabpanel" aria-labelledby="zalozka-pacienti" hidden>
+        <div class="ovladani">
+          <label for="filtr-pacienti">Zobrazit</label>
+          <select id="filtr-pacienti"></select>
+          <button id="obnovit-pacienti" class="tlacitko druhotne" type="button">Obnovit</button>
+        </div>
+        <p id="zprava-pacienti" role="status"></p>
+        <div id="seznam-pacienti" class="karty"></div>
+        <button id="export-pacienti" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
+      </section>
+
+      <section id="terminy" role="tabpanel" aria-labelledby="zalozka-terminy" hidden>
+        <div class="ovladani">
+          <label for="filtr-terminy">Zobrazit</label>
+          <select id="filtr-terminy"></select>
+          <button id="obnovit-terminy" class="tlacitko druhotne" type="button">Obnovit</button>
+        </div>
+        <p id="zprava-terminy" role="status"></p>
+        <div id="seznam-terminy" class="karty"></div>
+        <button id="export-terminy" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+    integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"
+    crossorigin="anonymous"></script>
+  <script src="config.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+  <script src="pacienti.js?v=9"></script>
+</body>
+</html>

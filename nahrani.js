@@ -1,5 +1,5 @@
-// Záložka Směny: nahrání rozpisu z Excelu, náhled změn a uložení.
-// Uložit smí jen správce, hlídá to databáze (funkce nahraj_smeny).
+// Záložka Nahrát z Excelu: nahrání rozpisu z Excelu, náhled změn a uložení.
+// Smí to jen ten, kdo má právo nahrávat směny. Hlídá to databáze (funkce nahraj_smeny).
 const nahrani = (() => {
   const SKUPINY = { sestry: "sestry", lekari: "lékaři", ostatni: "zaměstnanci" };
   let rozpisy = [];
@@ -178,5 +178,6 @@ const nahrani = (() => {
   prvek("soubor").addEventListener("change", vyberSoubor);
   prvek("list").addEventListener("change", () => otevriRozpis(Number(prvek("list").value)));
   prvek("ulozit-smeny").addEventListener("click", uloz);
-  return { vymaz };
+  return { id: "nahrani", pravo: "nahrava_smeny", vymaz };
 })();
+sekce.push(nahrani);

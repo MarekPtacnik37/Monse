@@ -1,4 +1,4 @@
-// Záložka Přehled: rozpis všech zaměstnanců na měsíc s filtry. Data vydá databáze jen správci.
+// Záložka Přehled: rozpis všech zaměstnanců na měsíc s filtry. Vidí ho každý zaměstnanec.
 const prehled = (() => {
   const OBORY = { PL: "Praktický lékař", GE: "Gastroenterologie" };
   const SKUPINY = { lekari: "Lékaři", sestry: "Sestry", ostatni: "Ostatní" };
@@ -143,5 +143,6 @@ const prehled = (() => {
   prvek("prehled-zpet").addEventListener("click", () => posun(-1));
   prvek("prehled-dal").addEventListener("click", () => posun(1));
   prvek("export-prehled").addEventListener("click", exportuj);
-  return { nacti, vymaz };
+  return { id: "prehled", pravo: "vidi_rozpis", nacti, vymaz };
 })();
+sekce.push(prehled);
