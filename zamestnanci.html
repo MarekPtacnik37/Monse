@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Pro zaměstnance | Poliklinika Lipový dvůr</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
@@ -39,7 +39,8 @@
 
       <div class="zalozky" role="tablist" aria-label="Části rozhraní">
         <button id="zalozka-rozpis" type="button" role="tab" aria-controls="rozpis" aria-selected="true">Můj rozpis</button>
-        <button id="zalozka-pacienti" type="button" role="tab" aria-controls="pacienti" aria-selected="false" hidden>Noví pacienti <span id="pocet-novych" class="pocet" hidden></span></button>
+        <button id="zalozka-pacienti" type="button" role="tab" aria-controls="pacienti" aria-selected="false" hidden>Noví pacienti <span id="pocet-pacienti" class="pocet" hidden></span></button>
+        <button id="zalozka-terminy" type="button" role="tab" aria-controls="terminy" aria-selected="false" hidden>Termíny <span id="pocet-terminy" class="pocet" hidden></span></button>
       </div>
 
       <section id="rozpis" role="tabpanel" aria-labelledby="zalozka-rozpis">
@@ -57,13 +58,24 @@
 
       <section id="pacienti" role="tabpanel" aria-labelledby="zalozka-pacienti" hidden>
         <div class="ovladani">
-          <label for="filtr">Zobrazit</label>
-          <select id="filtr"></select>
-          <button id="obnovit" class="tlacitko druhotne" type="button">Obnovit</button>
+          <label for="filtr-pacienti">Zobrazit</label>
+          <select id="filtr-pacienti"></select>
+          <button id="obnovit-pacienti" class="tlacitko druhotne" type="button">Obnovit</button>
         </div>
-        <div id="seznam" class="karty"></div>
         <p id="zprava-pacienti" role="status"></p>
-        <button id="export-pacienti" class="tlacitko" type="button" hidden>Stáhnout zobrazené pro Excel</button>
+        <div id="seznam-pacienti" class="karty"></div>
+        <button id="export-pacienti" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
+      </section>
+
+      <section id="terminy" role="tabpanel" aria-labelledby="zalozka-terminy" hidden>
+        <div class="ovladani">
+          <label for="filtr-terminy">Zobrazit</label>
+          <select id="filtr-terminy"></select>
+          <button id="obnovit-terminy" class="tlacitko druhotne" type="button">Obnovit</button>
+        </div>
+        <p id="zprava-terminy" role="status"></p>
+        <div id="seznam-terminy" class="karty"></div>
+        <button id="export-terminy" class="tlacitko export" type="button" hidden>Stáhnout zobrazené pro Excel</button>
       </section>
     </div>
   </main>
@@ -72,6 +84,6 @@
     integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"
     crossorigin="anonymous"></script>
   <script src="config.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

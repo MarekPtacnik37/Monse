@@ -1,22 +1,12 @@
-// Rozhraní pro zaměstnance: přihlášení, rozpis směn a noví pacienti.
+// Rozhraní pro zaměstnance: přihlášení, rozpis směn, noví pacienti a žádosti o termín.
 // Kdo smí co vidět a měnit, hlídá databáze (RLS), ne tento soubor.
 const prvek = (id) => document.getElementById(id);
 
-const STAVY = {
-  nova: "Nová registrace", kontaktovan: "Kontaktován", prijat: "Přijat", odmitnut: "Odmítnut",
-};
 const SLOUPCE_ROZPISU = {
   datum: "Datum", od: "Od", do: "Do", ordinace: "Ordinace", poznamka: "Poznámka",
 };
-const SLOUPCE_PACIENTU = {
-  id: "Číslo", vytvoreno: "Odesláno", stav: "Stav", titul: "Titul", jmeno: "Jméno",
-  prijmeni: "Příjmení", email: "E-mail", telefon: "Telefon", bydliste: "Adresa",
-  datum_narozeni: "Datum narození", pojistovna: "Pojišťovna", ordinace: "Ordinace",
-};
-
 let klient;
 let smeny = [];
-let pacienti = [];
 
 // ---------- Pomocné funkce ----------
 
@@ -94,84 +84,187 @@ async function nactiRozpis() {
   ukazZpravu("zprava-rozpis", smeny.length ? "" : "Zatím nemáte žádné směny.");
 }
 
-// ---------- Noví pacienti ----------
+// ---------- Seznamy pro správce (noví pacienti, žádosti o termín) ----------
 
-function zobrazeniPacienti() {
-  const filtr = prvek("filtr").value;
-  return filtr === "vse" ? pacienti : pacienti.filter((p) => p.stav === filtr);
+function vytvorSeznam({ id, tabulka, sloupce, stavy, prazdno, udaje, ovladani, proExport }) {
+  let zaznamy = [];
+  const filtr = prvek(`filtr-${id}`);
+  const zprava = (text, jeChyba) => ukazZpravu(`zprava-${id}`, text, jeChyba);
+  const zobrazene = () =>
+    filtr.value === "vse" ? zaznamy : zaznamy.filter((z) => z.stav === filtr.value);
+
+  function karta(zaznam) {
+    const obal = document.createElement("article");
+    obal.className = "karta pacient";
+    const seznam = document.createElement("dl");
+    for (const [nazev, hodnota] of [["Odesláno", ceskyCas(zaznam.vytvoreno)], ...udaje(zaznam)]) {
+      seznam.append(novyPrvek("dt", nazev), novyPrvek("dd", hodnota));
+    }
+    const jmeno = celeJmeno(zaznam);
+    const uloz = (zmena) => zmen(zaznam, zmena, jmeno);
+    obal.append(novyPrvek("h3", jmeno), seznam, ovladani(zaznam, uloz, jmeno));
+    return obal;
+  }
+
+  function vykresli() {
+    const novych = zaznamy.filter((z) => z.stav === "nova").length;
+    prvek(`pocet-${id}`).textContent = novych;
+    prvek(`pocet-${id}`).hidden = novych === 0;
+    prvek(`seznam-${id}`).replaceChildren(...zobrazene().map(karta));
+    prvek(`export-${id}`).hidden = zobrazene().length === 0;
+    zprava(zobrazene().length ? "" : prazdno[filtr.value] || prazdno.vse);
+  }
+
+  async function zmen(zaznam, zmena, jmeno) {
+    zprava("Ukládám…");
+    const { data, error } = await klient
+      .from(tabulka).update(zmena).eq("id", zaznam.id).select(Object.keys(sloupce).join(", "));
+    if (prvek("rozhrani").hidden) return;
+    if (!error && data.length) Object.assign(zaznam, data[0]);
+    vykresli();
+    if (error?.code === "23505") zprava("Tento čas už má v ordinaci jiný pacient. Zvolte jiný.", true);
+    else if (error || !data.length) zprava("Změnu se nepodařilo uložit. Zkuste to znovu.", true);
+    else zprava(`Uloženo: ${jmeno} – ${stavy[zaznam.stav]}.`);
+  }
+
+  async function nacti() {
+    zprava("Načítám…");
+    const { data, error } = await klient
+      .from(tabulka).select(Object.keys(sloupce).join(", ")).order("id", { ascending: false });
+    if (prvek("rozhrani").hidden) return;
+    if (error) {
+      zprava("Seznam se nepodařilo načíst. Zkuste to znovu.", true);
+      return;
+    }
+    zaznamy = data;
+    vykresli();
+  }
+
+  function vymaz() {
+    zaznamy = [];
+    filtr.value = "nova";
+    prvek(`seznam-${id}`).replaceChildren();
+    prvek(`zalozka-${id}`).hidden = true;
+  }
+
+  for (const [stav, nazev] of [...Object.entries(stavy), ["vse", "Všechny"]]) {
+    filtr.add(new Option(nazev, stav));
+  }
+  filtr.addEventListener("change", vykresli);
+  prvek(`obnovit-${id}`).addEventListener("click", nacti);
+  prvek(`export-${id}`).addEventListener("click", () => stahniCsv(id, sloupce, zobrazene().map((z) => (
+    { ...z, vytvoreno: ceskyCas(z.vytvoreno), stav: stavy[z.stav], ...proExport?.(z) }
+  ))));
+  return { id, nacti, vymaz };
 }
 
-function kartaPacienta(pacient) {
-  const karta = document.createElement("article");
-  karta.className = "karta pacient";
-  const jmeno = [pacient.titul, pacient.jmeno, pacient.prijmeni].filter(Boolean).join(" ");
-  const udaje = document.createElement("dl");
-  for (const [nazev, hodnota] of [
-    ["Odesláno", ceskyCas(pacient.vytvoreno)], ["Ordinace", pacient.ordinace],
-    ["Telefon", pacient.telefon], ["E-mail", pacient.email], ["Adresa", pacient.bydliste],
-    ["Narozen/a", ceskeDatum(pacient.datum_narozeni)], ["Pojišťovna", pacient.pojistovna],
-  ]) udaje.append(novyPrvek("dt", nazev), novyPrvek("dd", hodnota));
+const celeJmeno = (z) => [z.titul, z.jmeno, z.prijmeni].filter(Boolean).join(" ");
 
-  const vyber = document.createElement("select");
-  vyber.setAttribute("aria-label", `Stav: ${jmeno}`);
-  for (const [stav, nazev] of Object.entries(STAVY)) vyber.add(new Option(nazev, stav));
-  vyber.value = pacient.stav;
-  vyber.addEventListener("change", () => zmenStav(pacient, vyber, jmeno));
-  karta.append(novyPrvek("h3", jmeno), udaje, vyber);
-  return karta;
-}
-
-function vykresliPacienty() {
-  const zobrazeni = zobrazeniPacienti();
-  const novych = pacienti.filter((p) => p.stav === "nova").length;
-  prvek("pocet-novych").textContent = novych;
-  prvek("pocet-novych").hidden = novych === 0;
-  prvek("seznam").replaceChildren(...zobrazeni.map(kartaPacienta));
-  prvek("export-pacienti").hidden = zobrazeni.length === 0;
-  ukazZpravu("zprava-pacienti", zobrazeni.length ? ""
-    : prvek("filtr").value === "nova" ? "Žádná nová registrace." : "Žádná registrace.");
-}
-
-async function zmenStav(pacient, vyber, jmeno) {
-  vyber.disabled = true;
-  const { data, error } = await klient
-    .from("registrace").update({ stav: vyber.value }).eq("id", pacient.id).select("stav");
-  if (prvek("rozhrani").hidden) return;
-  if (error || !data.length) {
-    vyber.disabled = false;
+const STAVY_PACIENTU = {
+  nova: "Nová registrace", kontaktovan: "Kontaktován", prijat: "Přijat", odmitnut: "Odmítnut",
+};
+const pacienti = vytvorSeznam({
+  id: "pacienti",
+  tabulka: "registrace",
+  stavy: STAVY_PACIENTU,
+  sloupce: {
+    id: "Číslo", vytvoreno: "Odesláno", stav: "Stav", titul: "Titul", jmeno: "Jméno",
+    prijmeni: "Příjmení", email: "E-mail", telefon: "Telefon", bydliste: "Adresa",
+    datum_narozeni: "Datum narození", pojistovna: "Pojišťovna", ordinace: "Ordinace",
+  },
+  prazdno: { nova: "Žádná nová registrace.", vse: "Žádná registrace." },
+  udaje: (p) => [
+    ["Ordinace", p.ordinace], ["Telefon", p.telefon], ["E-mail", p.email], ["Adresa", p.bydliste],
+    ["Narozen/a", ceskeDatum(p.datum_narozeni)], ["Pojišťovna", p.pojistovna],
+  ],
+  ovladani(pacient, uloz, jmeno) {
+    const vyber = document.createElement("select");
+    vyber.setAttribute("aria-label", `Stav: ${jmeno}`);
+    for (const [stav, nazev] of Object.entries(STAVY_PACIENTU)) vyber.add(new Option(nazev, stav));
     vyber.value = pacient.stav;
-    ukazZpravu("zprava-pacienti", "Stav se nepodařilo uložit. Zkuste to znovu.", true);
-    return;
-  }
-  pacient.stav = data[0].stav;
-  vykresliPacienty();
-  ukazZpravu("zprava-pacienti", `Uloženo: ${jmeno} – ${STAVY[pacient.stav]}.`);
+    vyber.addEventListener("change", () => {
+      vyber.disabled = true;
+      uloz({ stav: vyber.value });
+    });
+    return vyber;
+  },
+});
+
+function tlacitko(text, druhotne, typ = "button") {
+  const nove = novyPrvek("button", text);
+  nove.type = typ;
+  nove.className = druhotne ? "tlacitko druhotne" : "tlacitko";
+  return nove;
 }
 
-async function nactiPacienty() {
-  ukazZpravu("zprava-pacienti", "Načítám registrace…");
-  const { data, error } = await klient
-    .from("registrace").select(Object.keys(SLOUPCE_PACIENTU).join(", ")).order("id", { ascending: false });
-  if (prvek("rozhrani").hidden) return;
-  if (error) {
-    ukazZpravu("zprava-pacienti", "Registrace se nepodařilo načíst. Zkuste to znovu.", true);
-    return;
-  }
-  pacienti = data;
-  vykresliPacienty();
+function pole(nazev, typ, hodnota) {
+  const popisek = novyPrvek("label", nazev);
+  const vstup = document.createElement("input");
+  vstup.type = typ;
+  vstup.value = hodnota;
+  vstup.required = true;
+  popisek.append(vstup);
+  return [popisek, vstup];
 }
+
+const terminy = vytvorSeznam({
+  id: "terminy",
+  tabulka: "zadosti",
+  stavy: { nova: "Nová žádost", potvrzena: "Potvrzený termín", odmitnuta: "Odmítnutá žádost" },
+  sloupce: {
+    id: "Číslo", vytvoreno: "Odesláno", stav: "Stav", jmeno: "Jméno", prijmeni: "Příjmení",
+    email: "E-mail", telefon: "Telefon", ordinace: "Ordinace", den: "Přání: den",
+    cast_dne: "Přání: část dne", termin_den: "Termín: den", termin_cas: "Termín: čas",
+  },
+  prazdno: { nova: "Žádná nová žádost o termín.", vse: "Žádná žádost." },
+  udaje: (z) => [
+    ["Ordinace", z.ordinace], ["Přání", `${ceskeDatum(z.den)}, ${z.cast_dne}`],
+    ...(z.stav === "potvrzena" ? [["Termín", `${ceskeDatum(z.termin_den)} v ${z.termin_cas.slice(0, 5)}`]] : []),
+    ["Telefon", z.telefon], ["E-mail", z.email],
+  ],
+  proExport: (z) => ({ termin_cas: z.termin_cas?.slice(0, 5) }),
+  ovladani(zadost, uloz) {
+    if (zadost.stav !== "nova") {
+      const zpet = tlacitko("Vrátit mezi nové", true);
+      zpet.addEventListener("click", () => {
+        zpet.disabled = true;
+        uloz({ stav: "nova", termin_den: null, termin_cas: null });
+      });
+      return zpet;
+    }
+    const formular = document.createElement("form");
+    const [popisekDne, den] = pole("Den", "date", zadost.den);
+    const [popisekCasu, cas] = pole("Čas", "time", zadost.cast_dne === "dopoledne" ? "09:00" : "13:00");
+    const potvrdit = tlacitko("Potvrdit", false, "submit");
+    const odmitnout = tlacitko("Odmítnout", true);
+    const zamkni = () => { potvrdit.disabled = odmitnout.disabled = true; };
+    formular.append(popisekDne, popisekCasu, potvrdit, odmitnout);
+    formular.addEventListener("submit", (udalost) => {
+      udalost.preventDefault();
+      zamkni();
+      uloz({ stav: "potvrzena", termin_den: den.value, termin_cas: cas.value });
+    });
+    odmitnout.addEventListener("click", () => {
+      zamkni();
+      uloz({ stav: "odmitnuta" });
+    });
+    return formular;
+  },
+});
+
+const seznamy = [pacienti, terminy];
 
 async function nactiSpravu() {
   const { data } = await klient.from("spravci").select("user_id");
   if (!data?.length || prvek("rozhrani").hidden) return;
-  prvek("zalozka-pacienti").hidden = false;
-  await nactiPacienty();
+  for (const seznam of seznamy) prvek(`zalozka-${seznam.id}`).hidden = false;
+  await Promise.all(seznamy.map((seznam) => seznam.nacti()));
 }
 
 // ---------- Přihlášení a záložky ----------
 
 function otevriZalozku(nazev) {
-  for (const jmeno of ["rozpis", "pacienti"]) {
+  for (const jmeno of ["rozpis", "pacienti", "terminy"]) {
     prvek(jmeno).hidden = jmeno !== nazev;
     prvek(`zalozka-${jmeno}`).setAttribute("aria-selected", String(jmeno === nazev));
   }
@@ -179,11 +272,9 @@ function otevriZalozku(nazev) {
 
 function ukazPrihlaseni() {
   smeny = [];
-  pacienti = [];
+  for (const seznam of seznamy) seznam.vymaz();
   prvek("rozhrani").hidden = true;
-  prvek("zalozka-pacienti").hidden = true;
   prvek("smeny").replaceChildren();
-  prvek("seznam").replaceChildren();
   prvek("uzivatel").textContent = "";
   prvek("prihlaseni").hidden = false;
 }
@@ -193,7 +284,6 @@ async function ukazRozhrani(uzivatel) {
   prvek("prihlaseni").hidden = true;
   prvek("rozhrani").hidden = false;
   prvek("uzivatel").textContent = uzivatel.email;
-  prvek("filtr").value = "nova";
   otevriZalozku("rozpis");
   await Promise.all([nactiRozpis(), nactiSpravu()]);
 }
@@ -235,19 +325,13 @@ async function start() {
   }
   klient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  for (const [stav, nazev] of [...Object.entries(STAVY), ["vse", "Všechny"]]) {
-    prvek("filtr").add(new Option(nazev, stav));
-  }
   prvek("prihlaseni").addEventListener("submit", prihlasit);
   prvek("odhlasit").addEventListener("click", odhlasit);
-  prvek("zalozka-rozpis").addEventListener("click", () => otevriZalozku("rozpis"));
-  prvek("zalozka-pacienti").addEventListener("click", () => otevriZalozku("pacienti"));
-  prvek("filtr").addEventListener("change", vykresliPacienty);
-  prvek("obnovit").addEventListener("click", nactiPacienty);
+  for (const nazev of ["rozpis", "pacienti", "terminy"]) {
+    prvek(`zalozka-${nazev}`).addEventListener("click", () => otevriZalozku(nazev));
+  }
   prvek("export-rozpis").addEventListener("click", () => stahniCsv("rozpis", SLOUPCE_ROZPISU,
     smeny.map((s) => ({ ...s, od: s.od.slice(0, 5), do: s.do.slice(0, 5) }))));
-  prvek("export-pacienti").addEventListener("click", () => stahniCsv("pacienti", SLOUPCE_PACIENTU,
-    zobrazeniPacienti().map((p) => ({ ...p, vytvoreno: ceskyCas(p.vytvoreno), stav: STAVY[p.stav] }))));
 
   // Kdo se už dříve přihlásil, uvidí rozhraní rovnou.
   const { data } = await klient.auth.getSession();

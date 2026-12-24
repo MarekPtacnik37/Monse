@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Žádost o termín | Poliklinika Lipový dvůr</title>
+  <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+  <p class="upozorneni">Ukázkový web. Zařízení, texty i údaje jsou smyšlené.</p>
+
+  <header class="hlavicka">
+    <div class="obal hlavicka-obsah">
+      <a class="logo" href="index.html">Poliklinika Lipový dvůr</a>
+      <nav aria-label="Hlavní menu"><a href="index.html">Zpět na web</a></nav>
+    </div>
+  </header>
+
+  <main class="obal">
+    <h1>Žádost o termín</h1>
+    <p class="varovani"><strong>Zkušební formulář.</strong> Nevyplňujte skutečné osobní ani zdravotní údaje. Nikdo vás nebude kontaktovat a k lékaři se tím neobjednáte. E-mail musí končit na @example.com.</p>
+    <noscript><p class="chyba">Pro odeslání zapněte v prohlížeči JavaScript.</p></noscript>
+
+    <form data-tabulka="zadosti" data-uspech="Hotovo, zkušební žádost o termín je uložená." class="karta formular" method="post">
+      <button id="vyplnit" class="tlacitko druhotne" type="button">Vyplnit smyšlenými údaji</button>
+
+      <label for="jmeno">Jméno</label>
+      <input id="jmeno" name="jmeno" data-vzor="Jana" maxlength="60" autocomplete="off" required>
+      <label for="prijmeni">Příjmení</label>
+      <input id="prijmeni" name="prijmeni" data-vzor="Vzorová" maxlength="60" autocomplete="off" required>
+      <label for="email">E-mail (končí na @example.com)</label>
+      <input id="email" name="email" data-vzor="jana.vzorova@example.com" type="email" maxlength="100" autocomplete="off" required
+        pattern="[A-Za-z0-9][A-Za-z0-9._\-]*@example\.com" title="Použijte smyšlený e-mail, který končí na @example.com">
+      <label for="telefon">Telefon (bez předvolby)</label>
+      <input id="telefon" name="telefon" data-vzor="600 000 000" type="tel" autocomplete="off" required
+        pattern="[0-9][0-9 ]{8,14}" title="Aspoň 9 číslic, bez +420">
+      <label for="ordinace">Ordinace</label>
+      <select id="ordinace" name="ordinace" data-vzor="Ordinace A" required>
+        <option value="">Vyberte…</option>
+        <option>Ordinace A</option>
+        <option>Ordinace B</option>
+        <option>Ordinace C</option>
+      </select>
+      <label for="den">Den (pondělí až pátek)</label>
+      <input id="den" name="den" type="date" autocomplete="off" required>
+      <label for="cast_dne">Část dne</label>
+      <select id="cast_dne" name="cast_dne" data-vzor="dopoledne" required>
+        <option value="">Vyberte…</option>
+        <option value="dopoledne">Dopoledne</option>
+        <option value="odpoledne">Odpoledne</option>
+      </select>
+      <label class="souhlas"><input id="smyslene_udaje" type="checkbox" required> Potvrzuji, že všechny údaje jsou smyšlené.</label>
+
+      <button id="odeslat" class="tlacitko" type="submit">Odeslat žádost</button>
+    </form>
+    <p id="zprava" role="status"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="formular.js"></script>
+</body>
+</html>

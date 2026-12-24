@@ -103,12 +103,13 @@ thead th { background: var(--svetla); }
   color: inherit;
   font: inherit;
 }
+.uvod .druhotne:hover { background: #fff; color: var(--barva-tmava); }
 .formular button { margin-top: 20px; }
 .formular #vyplnit { margin-top: 0; }
 .formular .souhlas { display: flex; gap: 10px; align-items: baseline; margin-top: 20px; }
-.zalozky { display: flex; gap: 4px; margin-block: 16px 20px; border-bottom: 2px solid var(--cara); }
+.zalozky { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 16px 20px; border-bottom: 2px solid var(--cara); }
 .zalozky button {
-  padding: 10px 14px;
+  padding: 10px 9px;
   border: 0;
   border-bottom: 3px solid transparent;
   margin-bottom: -2px;
@@ -126,7 +127,9 @@ thead th { background: var(--svetla); }
 .pacient dt { color: #52625f; }
 .pacient dd { margin: 0; overflow-wrap: anywhere; }
 .pacient select { width: 100%; }
-#export-pacienti { margin-top: 16px; }
+.pacient input { width: 100%; padding: 9px; border: 1px solid #71817f; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+.pacient form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.export { margin-top: 16px; }
 .varovani { padding: 14px 16px; border-left: 4px solid #b88700; background: #fff3cd; color: #4d3b00; }
 .uspech { color: var(--barva); font-weight: 600; }
 .podnadpis { margin-top: 28px; }
