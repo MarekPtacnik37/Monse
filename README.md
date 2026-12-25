@@ -31,7 +31,7 @@ vidí svůj rozpis směn. Všechny názvy, texty a údaje jsou vymyšlené.
 
 ## Zveřejnění
 
-GitHub: **Settings > Pages > Deploy from a branch > main, / (root)**
+Web běží na https://monseweb.vercel.app. Vercel ho po každé změně ve větvi `main` sám aktualizuje.
 
 ## Oddíly pro zaměstnance
 
